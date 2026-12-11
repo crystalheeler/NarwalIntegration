@@ -1,14 +1,29 @@
-# Narwal Robot Vacuum for Home Assistant
+# Narwal Robot Vacuum for Home Assistant (crystalheeler fork)
 
-[![Latest release](https://img.shields.io/github/v/release/sjmotew/NarwalIntegration?label=release)](https://github.com/sjmotew/NarwalIntegration/releases/latest)
-[![CI](https://github.com/sjmotew/NarwalIntegration/actions/workflows/validate.yml/badge.svg)](https://github.com/sjmotew/NarwalIntegration/actions/workflows/validate.yml)
-[![HACS custom](https://img.shields.io/badge/HACS-custom%20repository-41BDF5)](#installation)
+[![Latest fork release](https://img.shields.io/github/v/release/crystalheeler/NarwalIntegration?label=fork%20release)](https://github.com/crystalheeler/NarwalIntegration/releases/latest)
+[![Upstream](https://img.shields.io/badge/upstream-sjmotew%2FNarwalIntegration-blue)](https://github.com/sjmotew/NarwalIntegration)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+> **This is a fork.** The integration is the work of
+> [sjmotew/NarwalIntegration](https://github.com/sjmotew/NarwalIntegration), and all credit for it
+> goes to that project. This fork tracks upstream releases and adds a few local changes on top:
+> a self-installing Vacuum dashboard with built-in schedules and cleaning history, a
+> "Read robot settings" button for decoding the robot's settings, raw dock telemetry attributes,
+> and a few map display tweaks. The full list, and which changes were offered upstream, is in
+> [FORK.md](FORK.md).
+>
+> Fork releases are tagged `v<upstream version>-lp<n>` ("local patches, build n"), so
+> `v1.0.12-lp4` is upstream 1.0.12 plus build 4 of these changes. If you don't need the
+> additions, use the [upstream integration](https://github.com/sjmotew/NarwalIntegration) instead.
+> Report problems with the fork's additions [here](https://github.com/crystalheeler/NarwalIntegration/issues);
+> everything else belongs upstream.
+
+The rest of this page is the upstream README, adjusted only where installing the fork differs.
 
 Local control of Narwal robot vacuums from [Home Assistant](https://www.home-assistant.io/).
 Talks to the robot directly over WebSocket on port 9002: no cloud account, no internet, no credentials.
 
-**Current release: v1.0.12.** What changed, and what might break an automation, is in the
+**Based on upstream v1.0.12.** What changed upstream, and what might break an automation, is in the
 [CHANGELOG](CHANGELOG.md). Long-form notes per release are under [`docs/`](docs/).
 
 ## Supported models
@@ -36,8 +51,8 @@ Another model? Run `nmap -p 9002 <vacuum-ip>`; if the port is open, [open an iss
 
 Requires Home Assistant 2025.1 or newer and port 9002 reachable from Home Assistant to the robot.
 
-**HACS:** HACS → ⋮ → **Custom repositories** → add `https://github.com/sjmotew/NarwalIntegration`
-as *Integration* → download **Narwal Flow Robot Vacuum** → restart Home Assistant.
+**HACS:** HACS → ⋮ → **Custom repositories** → add `https://github.com/crystalheeler/NarwalIntegration`
+as *Integration* (or `https://github.com/sjmotew/NarwalIntegration` for upstream without the fork's changes) → download **Narwal Flow Robot Vacuum** → restart Home Assistant.
 
 **Manual:** copy `custom_components/narwal/` into your `config/custom_components/` and restart.
 

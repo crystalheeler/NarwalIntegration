@@ -14,11 +14,12 @@ All credit for the integration goes to the upstream project.
 
 | Commit | Change | Offered upstream |
 |---|---|---|
-| Expose raw dock evidence as vacuum attributes | `on_dock`, `dock_field11`, `dock_field47`, `task_sub_state`, `station_activity`, `dock_activity` attributes | planned |
+| Expose raw dock evidence as vacuum attributes | `on_dock`, `dock_field11`, `dock_field47`, `task_sub_state`, `station_activity`, `dock_activity` attributes | [#207](https://github.com/sjmotew/NarwalIntegration/pull/207) |
 | Default map rotation 90 degrees clockwise | House-specific preference | no |
 | Trim empty margins around the rendered map | Fixed-fraction crop, calibration follows | no |
-| Show the cleaning trail only during a task | Trail hidden on the live map after a run (3 min grace) | planned |
+| Show the cleaning trail only during a task | Trail hidden on the live map after a run (3 min grace) | [#208](https://github.com/sjmotew/NarwalIntegration/pull/208) (as an opt-in switch) |
 | Built-in schedules, cleaning history and Vacuum dashboard | See below | no |
+| Read robot settings button (1.0.12-lp4) | See below | not yet |
 
 ## Built-in schedules, history and Vacuum dashboard (1.0.12-lp2)
 
@@ -46,6 +47,26 @@ Files: `lp_runtime.py`, `lp_entities.py`, `lp_dashboard.py`, `lp_dashboard_templ
 - **Map card**: Xiaomi Vacuum Map Card v2.4.1 (MIT) with a one-bar control patch is served
   at `/narwal_lp/xiaomi-vacuum-map-card.js` and added as a resource only when no copy of
   that card is installed.
+
+## Read robot settings (1.0.12-lp4)
+
+Files: `lp_settings.py`, `button.py`; service in `lp_runtime.py`.
+
+The app's settings (carpet, dock, Freo Mind, voice, and so on) are not broadcast by the robot;
+it only answers when asked. `button.<robot>_read_robot_settings` (also on the dashboard's
+Settings page) and the `narwal.read_robot_settings` action (optional `label`, returns the
+result) ask these read-only topics: `config/get`, `config/language/get_current_voice_info`,
+`common/get_feature_list`, `common/upgrade/get_firmware_version`,
+`consumable/get_consumable_info`, `schedule/clean_schedule/get`,
+`clean/current_clean_task/get`, `map/get_all_reduced_maps`.
+
+Each read is saved to `/config/narwal_settings/<timestamp>.json` (last 200 kept), every value
+is logged at debug level, and a notification lists the values that changed since the
+previous read. Press it, change one setting in the app, press it again.
+`developer/get_robot_info` is never read: it returns the Wi-Fi password in clear text.
+
+Also in lp4: dashboard cleans no longer fail when the water or scrub select is unavailable
+(Vacuum mode); unavailable selects are left out of the `narwal.clean_rooms` call.
 
 ## Syncing with a new upstream release
 
