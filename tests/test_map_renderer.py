@@ -24,6 +24,16 @@ from narwal_client.map_renderer import (
 )
 from narwal_client.models import ObstacleInfo
 
+import pytest
+
+import narwal_client.map_renderer as _map_renderer
+
+
+@pytest.fixture(autouse=True)
+def _no_fork_view_crop(monkeypatch):
+    """The fork trims empty map margins; these tests check the untrimmed geometry."""
+    monkeypatch.setattr(_map_renderer, "_VIEW_CROP", (0.0, 0.0, 0.0, 0.0))
+
 
 def _make_compressed_grid(width: int, height: int, fill_value: int = 0) -> bytes:
     """Create a compressed map grid with all pixels set to fill_value.

@@ -506,6 +506,9 @@ def _async_register_services(hass: HomeAssistant) -> None:
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     """Set up Narwal services."""
     _async_register_services(hass)
+    from .lp_runtime import async_register_lp_services  # fork addition
+
+    async_register_lp_services(hass)
     return True
 
 
@@ -604,7 +607,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: NarwalConfigEntry) -> bo
     entry.runtime_data = coordinator
     _domain_data(hass)[entry.entry_id] = coordinator
 
+    # Fork addition: schedules, history and the Vacuum dashboard (lp_runtime.py).
+    from .lp_runtime import LpRuntime
+
+    coordinator.lp = LpRuntime(hass, entry, coordinator)
+    await coordinator.lp.async_load()
+    coordinator.lp_enabled = True
+
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    await coordinator.lp.async_start()
 
     device_registry = dr.async_get(hass)
     device = device_registry.async_get_device(
@@ -625,6 +636,9 @@ async def async_unload_entry(hass: HomeAssistant, entry: NarwalConfigEntry) -> b
     unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
     if unload_ok:
+        lp_runtime = getattr(entry.runtime_data, "lp", None)
+        if lp_runtime is not None:
+            await lp_runtime.async_stop()
         await entry.runtime_data.async_shutdown()
         _domain_data(hass).pop(entry.entry_id, None)
 

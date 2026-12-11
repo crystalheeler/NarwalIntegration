@@ -350,6 +350,10 @@ async def async_setup_entry(
             ),
         ]
     )
+    if getattr(coordinator, "lp_enabled", False) is True:  # fork addition
+        from .lp_entities import schedule_selects
+
+        async_add_entities(schedule_selects(coordinator))
     async_add_room_setting_entities()
     entry.async_on_unload(coordinator.async_add_listener(async_add_room_setting_entities))
 

@@ -150,6 +150,10 @@ async def async_setup_entry(
         )
     ]
     entities.append(NarwalChargingStateSensor(coordinator))
+    if getattr(coordinator, "lp_enabled", False) is True:  # fork addition
+        from .lp_entities import history_sensors
+
+        entities.extend(history_sensors(coordinator))
     async_add_entities(entities)
 
 

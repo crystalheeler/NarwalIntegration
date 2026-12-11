@@ -157,7 +157,9 @@ def test_handle_update_passes_native_trail_to_renderer_outside_cleaning() -> Non
     camera._schedule_render.assert_called_once()
     render_display, render_key = camera._schedule_render.call_args.args
     assert render_display is state.map_display_data
-    assert render_key[-1] == state.map_display_data.trajectory_signature
+    assert render_key[-2] == state.map_display_data.trajectory_signature
+    # Fork: outside a task (plus 3 min grace) the trail is hidden.
+    assert render_key[-1] is False
     camera.hass.async_create_task.assert_not_called()
 
 
@@ -181,7 +183,7 @@ def test_handle_update_without_native_trajectory_renders_no_trail() -> None:
     camera._schedule_render.assert_called_once()
     render_display, render_key = camera._schedule_render.call_args.args
     assert render_display is state.map_display_data
-    assert render_key[-1] == ()
+    assert render_key[-2] == ()
 
 
 def test_schedule_render_coalesces_while_render_is_running() -> None:
@@ -215,11 +217,12 @@ def test_handle_update_replaces_pending_render_when_state_returns_to_cache() -> 
     cached_key = (
         123,
         (True, False, False),
-        (0, 1.0),
+        (90, 1.0),  # fork: map rotated 90 degrees by default
         4.0,
         6.0,
         0.0,
         (),
+        False,  # fork: trail hidden outside a task
     )
     camera._cached_image = b"old"
     camera._cache_key = cached_key

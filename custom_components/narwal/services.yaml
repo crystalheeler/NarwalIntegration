@@ -102,3 +102,44 @@ set_pending_profiles:
         selection; use [] to clear it for whole-floor cleaning. Room order is unchanged.
       selector:
         object:
+
+# Fork additions (crystalheeler): see lp_runtime.py
+clean_rooms_dashboard:
+  name: Clean rooms (dashboard settings)
+  description: >-
+    Cleans the given rooms in order, using the Mode, Suction, Water, Scrub,
+    Route and Passes chosen on the Vacuum dashboard's Clean page. Used by the
+    map card's Rooms mode and the schedules.
+  fields:
+    rooms:
+      name: Rooms
+      description: Room ids in order, or "all".
+      required: true
+      selector:
+        object:
+    mode:
+      name: Mode
+      description: Optional mode label (Vacuum, Mop, Vacuum and mop, Vacuum then mop). Defaults to the Clean page mode.
+      selector:
+        text:
+    entity_id:
+      name: Vacuum
+      description: Which robot, when you have more than one.
+      selector:
+        entity:
+          integration: narwal
+          domain: vacuum
+rebuild_dashboard:
+  name: Rebuild Vacuum dashboard
+  description: >-
+    Rebuilds the Vacuum dashboard (narwal-vacuum) from the built-in template,
+    with room outlines and names read from the robot map. Overwrites manual
+    edits to that dashboard.
+  fields:
+    entity_id:
+      name: Vacuum
+      description: Which robot, when you have more than one.
+      selector:
+        entity:
+          integration: narwal
+          domain: vacuum

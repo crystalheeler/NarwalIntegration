@@ -1,0 +1,1303 @@
+{
+ "title": "Vacuum",
+ "views": [
+  {
+   "title": "Clean",
+   "path": "narwal",
+   "icon": "mdi:robot-vacuum",
+   "type": "sections",
+   "max_columns": 2,
+   "sections": [
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "custom:xiaomi-vacuum-map-card",
+       "entity": "vacuum.narwal_flow_vacuum",
+       "vacuum_platform": "default",
+       "map_source": {
+        "camera": "camera.narwal_flow_map"
+       },
+       "calibration_source": {
+        "camera": true
+       },
+       "map_modes": [
+        {
+         "name": "Rooms",
+         "icon": "mdi:floor-plan",
+         "selection_type": "ROOM",
+         "max_selections": 11,
+         "service_call_schema": {
+          "service": "narwal.clean_rooms_dashboard",
+          "service_data": {
+           "rooms": "[[selection]]"
+          }
+         },
+         "predefined_selections": [
+          {
+           "id": "1",
+           "outline": [
+            [
+             32,
+             315
+            ],
+            [
+             32,
+             260
+            ],
+            [
+             39,
+             260
+            ],
+            [
+             39,
+             261
+            ],
+            [
+             72,
+             261
+            ],
+            [
+             72,
+             262
+            ],
+            [
+             74,
+             262
+            ],
+            [
+             74,
+             315
+            ],
+            [
+             69,
+             315
+            ],
+            [
+             69,
+             316
+            ],
+            [
+             60,
+             316
+            ],
+            [
+             60,
+             315
+            ]
+           ],
+           "icon": {
+            "name": "mdi:broom",
+            "x": 53,
+            "y": 288
+           },
+           "label": {
+            "text": "Dining room",
+            "x": 53,
+            "y": 288,
+            "offset_y": 22
+           }
+          },
+          {
+           "id": "2",
+           "outline": [
+            [
+             98,
+             91
+            ],
+            [
+             97,
+             91
+            ],
+            [
+             97,
+             94
+            ],
+            [
+             61,
+             94
+            ],
+            [
+             61,
+             95
+            ],
+            [
+             53,
+             95
+            ],
+            [
+             53,
+             94
+            ],
+            [
+             32,
+             94
+            ],
+            [
+             32,
+             32
+            ],
+            [
+             116,
+             32
+            ],
+            [
+             116,
+             73
+            ],
+            [
+             97,
+             73
+            ],
+            [
+             97,
+             81
+            ],
+            [
+             98,
+             81
+            ]
+           ],
+           "icon": {
+            "name": "mdi:broom",
+            "x": 71,
+            "y": 61
+           },
+           "label": {
+            "text": "Master bedroom",
+            "x": 71,
+            "y": 61,
+            "offset_y": 22
+           }
+          },
+          {
+           "id": "3",
+           "outline": [
+            [
+             116,
+             154
+            ],
+            [
+             116,
+             104
+            ],
+            [
+             174,
+             104
+            ],
+            [
+             174,
+             154
+            ]
+           ],
+           "icon": {
+            "name": "mdi:broom",
+            "x": 145,
+            "y": 129
+           },
+           "label": {
+            "text": "Guest Room",
+            "x": 145,
+            "y": 129,
+            "offset_y": 22
+           }
+          },
+          {
+           "id": "4",
+           "outline": [
+            [
+             174,
+             103
+            ],
+            [
+             117,
+             103
+            ],
+            [
+             117,
+             15
+            ],
+            [
+             174,
+             15
+            ]
+           ],
+           "icon": {
+            "name": "mdi:broom",
+            "x": 146,
+            "y": 59
+           },
+           "label": {
+            "text": "Kids Room",
+            "x": 146,
+            "y": 59,
+            "offset_y": 22
+           }
+          },
+          {
+           "id": "5",
+           "outline": [
+            [
+             32,
+             187
+            ],
+            [
+             32,
+             146
+            ],
+            [
+             77,
+             146
+            ],
+            [
+             77,
+             158
+            ],
+            [
+             78,
+             158
+            ],
+            [
+             78,
+             166
+            ],
+            [
+             77,
+             166
+            ],
+            [
+             77,
+             167
+            ],
+            [
+             78,
+             167
+            ],
+            [
+             78,
+             187
+            ]
+           ],
+           "icon": {
+            "name": "mdi:broom",
+            "x": 55,
+            "y": 167
+           },
+           "label": {
+            "text": "Office",
+            "x": 55,
+            "y": 167,
+            "offset_y": 22
+           }
+          },
+          {
+           "id": "6",
+           "outline": [
+            [
+             42,
+             316
+            ],
+            [
+             74,
+             316
+            ],
+            [
+             74,
+             363
+            ],
+            [
+             42,
+             363
+            ]
+           ],
+           "icon": {
+            "name": "mdi:broom",
+            "x": 58,
+            "y": 339
+           },
+           "label": {
+            "text": "Laundry",
+            "x": 58,
+            "y": 339,
+            "offset_y": 22
+           }
+          },
+          {
+           "id": "7",
+           "outline": [
+            [
+             62,
+             125
+            ],
+            [
+             42,
+             125
+            ],
+            [
+             42,
+             95
+            ],
+            [
+             62,
+             95
+            ]
+           ],
+           "icon": {
+            "name": "mdi:broom",
+            "x": 52,
+            "y": 110
+           },
+           "label": {
+            "text": "Bathroom",
+            "x": 52,
+            "y": 110,
+            "offset_y": 22
+           }
+          },
+          {
+           "id": "8",
+           "outline": [
+            [
+             63,
+             123
+            ],
+            [
+             63,
+             106
+            ],
+            [
+             95,
+             106
+            ],
+            [
+             95,
+             110
+            ],
+            [
+             96,
+             110
+            ],
+            [
+             96,
+             117
+            ],
+            [
+             95,
+             117
+            ],
+            [
+             95,
+             123
+            ]
+           ],
+           "icon": {
+            "name": "mdi:broom",
+            "x": 79,
+            "y": 114
+           },
+           "label": {
+            "text": "Bathroom 2",
+            "x": 79,
+            "y": 114,
+            "offset_y": 22
+           }
+          },
+          {
+           "id": "9",
+           "outline": [
+            [
+             79,
+             182
+            ],
+            [
+             79,
+             166
+            ],
+            [
+             78,
+             166
+            ],
+            [
+             78,
+             124
+            ],
+            [
+             96,
+             124
+            ],
+            [
+             96,
+             95
+            ],
+            [
+             98,
+             95
+            ],
+            [
+             98,
+             74
+            ],
+            [
+             116,
+             74
+            ],
+            [
+             116,
+             75
+            ],
+            [
+             117,
+             75
+            ],
+            [
+             117,
+             86
+            ],
+            [
+             116,
+             86
+            ],
+            [
+             116,
+             104
+            ],
+            [
+             115,
+             104
+            ],
+            [
+             115,
+             108
+            ],
+            [
+             116,
+             108
+            ],
+            [
+             116,
+             119
+            ],
+            [
+             115,
+             119
+            ],
+            [
+             115,
+             155
+            ],
+            [
+             174,
+             155
+            ],
+            [
+             174,
+             182
+            ],
+            [
+             150,
+             182
+            ],
+            [
+             150,
+             183
+            ],
+            [
+             125,
+             183
+            ],
+            [
+             125,
+             182
+            ]
+           ],
+           "icon": {
+            "name": "mdi:broom",
+            "x": 115,
+            "y": 147
+           },
+           "label": {
+            "text": "Corridor",
+            "x": 115,
+            "y": 147,
+            "offset_y": 22
+           }
+          },
+          {
+           "id": "10",
+           "outline": [
+            [
+             166,
+             262
+            ],
+            [
+             96,
+             262
+            ],
+            [
+             96,
+             215
+            ],
+            [
+             98,
+             215
+            ],
+            [
+             98,
+             183
+            ],
+            [
+             166,
+             183
+            ]
+           ],
+           "icon": {
+            "name": "mdi:broom",
+            "x": 131,
+            "y": 223
+           },
+           "label": {
+            "text": "Living room",
+            "x": 131,
+            "y": 223,
+            "offset_y": 22
+           }
+          },
+          {
+           "id": "11",
+           "outline": [
+            [
+             96,
+             260
+            ],
+            [
+             95,
+             260
+            ],
+            [
+             95,
+             261
+            ],
+            [
+             39,
+             261
+            ],
+            [
+             39,
+             259
+            ],
+            [
+             32,
+             259
+            ],
+            [
+             32,
+             201
+            ],
+            [
+             97,
+             201
+            ],
+            [
+             97,
+             214
+            ],
+            [
+             95,
+             214
+            ],
+            [
+             95,
+             215
+            ],
+            [
+             96,
+             215
+            ]
+           ],
+           "icon": {
+            "name": "mdi:broom",
+            "x": 64,
+            "y": 231
+           },
+           "label": {
+            "text": "Kitchen",
+            "x": 64,
+            "y": 231,
+            "offset_y": 22
+           }
+          }
+         ]
+        }
+       ],
+       "append_icons": false,
+       "icons": [
+        {
+         "icon_id": "pause_x",
+         "icon": "mdi:pause",
+         "tooltip": "Pause",
+         "tap_action": {
+          "action": "call-service",
+          "service": "vacuum.pause",
+          "service_data": {
+           "entity_id": "vacuum.narwal_flow_vacuum"
+          }
+         }
+        },
+        {
+         "icon_id": "resume_x",
+         "icon": "mdi:play-pause",
+         "tooltip": "Resume",
+         "tap_action": {
+          "action": "call-service",
+          "service": "vacuum.start",
+          "service_data": {
+           "entity_id": "vacuum.narwal_flow_vacuum"
+          }
+         }
+        },
+        {
+         "icon_id": "stop_x",
+         "icon": "mdi:stop",
+         "tooltip": "Stop",
+         "tap_action": {
+          "action": "call-service",
+          "service": "vacuum.stop",
+          "service_data": {
+           "entity_id": "vacuum.narwal_flow_vacuum"
+          }
+         }
+        },
+        {
+         "icon_id": "dock_x",
+         "icon": "mdi:home-import-outline",
+         "tooltip": "Return to dock",
+         "tap_action": {
+          "action": "call-service",
+          "service": "vacuum.return_to_base",
+          "service_data": {
+           "entity_id": "vacuum.narwal_flow_vacuum"
+          }
+         }
+        },
+        {
+         "icon_id": "locate_x",
+         "icon": "mdi:map-marker",
+         "tooltip": "Locate",
+         "tap_action": {
+          "action": "call-service",
+          "service": "vacuum.locate",
+          "service_data": {
+           "entity_id": "vacuum.narwal_flow_vacuum"
+          }
+         }
+        }
+       ],
+       "tiles": [],
+       "append_tiles": false,
+       "grid_options": {
+        "columns": "full"
+       }
+      }
+     ],
+     "column_span": 2
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "entities",
+       "title": "Cleaning settings",
+       "entities": [
+        {
+         "entity": "select.narwal_flow_mode",
+         "name": "Mode"
+        },
+        {
+         "entity": "select.narwal_flow_suction",
+         "name": "Suction"
+        },
+        {
+         "entity": "select.narwal_flow_water",
+         "name": "Water (mop humidity)"
+        },
+        {
+         "entity": "select.narwal_flow_scrub",
+         "name": "Scrub"
+        },
+        {
+         "entity": "select.narwal_flow_route",
+         "name": "Route"
+        },
+        {
+         "entity": "select.narwal_flow_passes",
+         "name": "Passes"
+        }
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "vacuum.narwal_flow_vacuum",
+       "name": "Whole House Clean",
+       "tap_action": {
+        "action": "more-info"
+       },
+       "features": [
+        {
+         "type": "vacuum-commands",
+         "commands": [
+          "start_pause",
+          "stop",
+          "return_home",
+          "locate"
+         ]
+        }
+       ]
+      },
+      {
+       "type": "heading",
+       "heading": "Station"
+      },
+      {
+       "type": "grid",
+       "columns": 3,
+       "square": false,
+       "cards": [
+        {
+         "type": "tile",
+         "entity": "switch.narwal_flow_dock_wash_mop",
+         "name": "Wash mop",
+         "icon": "mdi:water-sync",
+         "vertical": true,
+         "state_content": [
+          "state",
+          "time_left"
+         ],
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        },
+        {
+         "type": "tile",
+         "entity": "switch.narwal_flow_dock_dry_mop",
+         "name": "Dry mop",
+         "icon": "mdi:fan",
+         "vertical": true,
+         "state_content": [
+          "state",
+          "time_left"
+         ],
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        },
+        {
+         "type": "tile",
+         "entity": "switch.narwal_flow_dock_empty_dustbin",
+         "name": "Empty bin",
+         "icon": "mdi:delete-empty",
+         "vertical": true,
+         "state_content": [
+          "state",
+          "time_left"
+         ],
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        },
+        {
+         "type": "tile",
+         "entity": "switch.narwal_flow_dock_dry_and_disinfect_dust_bin",
+         "name": "Dry bin",
+         "icon": "mdi:air-filter",
+         "vertical": true,
+         "state_content": [
+          "state",
+          "time_left"
+         ],
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        },
+        {
+         "type": "tile",
+         "entity": "switch.narwal_flow_dock_dry_and_disinfect_dock_bag",
+         "name": "Dry bag",
+         "icon": "mdi:sack",
+         "vertical": true,
+         "state_content": [
+          "state",
+          "time_left"
+         ],
+         "tap_action": {
+          "action": "toggle"
+         },
+         "hold_action": {
+          "action": "more-info"
+         }
+        }
+       ]
+      },
+      {
+       "type": "entities",
+       "title": "Map labels",
+       "state_color": true,
+       "entities": [
+        {
+         "entity": "switch.narwal_flow_show_room_labels",
+         "name": "Room labels"
+        },
+        {
+         "entity": "switch.narwal_flow_show_furniture",
+         "name": "Furniture"
+        },
+        {
+         "entity": "switch.narwal_flow_show_furniture_labels",
+         "name": "Furniture labels"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "New section"
+      },
+      {
+       "type": "markdown",
+       "title": "Status",
+       "content": "{%- set v = states.vacuum.narwal_flow_vacuum -%}\n{%- set a = v.attributes if v else {} -%}\n{%- set ts = a.get('task_status', v.state if v else 'unavailable') -%}\n{%- set mode = states('select.narwal_flow_mode') | lower -%}\n{%- if v is none or v.state in ['unavailable','unknown'] -%}{%- set act = ('mdi:lan-disconnect', 'Offline') -%}\n{%- elif is_state('binary_sensor.narwal_flow_error','on') -%}{%- set act = ('mdi:alert', 'Error: ' ~ (state_attr('binary_sensor.narwal_flow_error','detail') or 'see the Narwal app')) -%}\n{%- elif ts == 'paused' -%}{%- set act = ('mdi:pause-circle', 'Paused' ~ ((' in ' ~ a.current_room) if a.get('current_room') else '')) -%}\n{%- elif ts == 'returning' -%}{%- set act = ('mdi:home-import-outline', 'Returning to station') -%}\n{%- elif ts == 'cleaning' or v.state == 'cleaning' -%}\n  {%- if a.get('on_dock') -%}{%- set act = ('mdi:water-sync', 'At station, washing mop (mid-clean)' if 'mop' in mode else 'At station (mid-clean)') -%}\n  {%- else -%}{%- set act = ('mdi:robot-vacuum', 'Cleaning' ~ ((' ' ~ a.current_room) if a.get('current_room') else '') ~ ((' · ' ~ a.progress ~ '%') if a.get('progress') is not none else '')) -%}{%- endif -%}\n{%- elif ts == 'station_active' or a.get('dock_activity') in [4,6] or a.get('station_activity') in [1,2,3] or (states.switch | selectattr('entity_id','match','switch.narwal_flow_dock_') | selectattr('state','eq','on') | list | count) > 0 -%}\n  {%- set sw = 'switch.narwal_flow_dock_' -%}\n  {%- set tasks = [\n    ('wash_mop', 'Washing mop', 'mdi:water-sync', a.get('station_activity') in [2,3]),\n    ('empty_dustbin', 'Emptying robot dust bin into station bag', 'mdi:delete-empty', a.get('station_activity') == 1),\n    ('dry_and_disinfect_dock_bag', 'Drying and disinfecting station dust bag', 'mdi:sack', false),\n    ('dry_and_disinfect_dust_bin', 'Drying and disinfecting dust bin', 'mdi:air-filter', a.get('dock_activity') == 6),\n    ('dry_mop', 'Drying mop', 'mdi:fan', a.get('dock_activity') == 4)] -%}\n  {%- set ns2 = namespace(t=[], i='') -%}\n  {%- for k, label, icon, raw in tasks -%}\n    {%- if is_state(sw ~ k, 'on') or raw -%}\n      {%- set left = state_attr(sw ~ k, 'time_left') -%}\n      {%- set ns2.t = ns2.t + [label ~ ((', ' ~ left ~ ' left') if left else '')] -%}\n      {%- if not ns2.i -%}{%- set ns2.i = icon -%}{%- endif -%}\n    {%- endif -%}\n  {%- endfor -%}\n  {%- if ns2.t -%}{%- set act = (ns2.i, 'Station: ' ~ ns2.t | join(' + ')) -%}\n  {%- else -%}{%- set act = ('mdi:home-lightning-bolt', 'Station working (task not reported, code ' ~ a.get('dock_activity', 0) ~ '/' ~ a.get('station_activity', 0) ~ ')') -%}{%- endif -%}\n{%- elif a.get('on_dock') or is_state('binary_sensor.narwal_flow_docked','on') -%}\n  {%- set c = states('sensor.narwal_flow_charging') -%}\n  {%- set act = ('mdi:battery-charging', 'Charging') if c == 'charging' else ('mdi:home', 'Docked') -%}\n{%- else -%}{%- set act = ('mdi:robot-vacuum-variant', 'Idle, off the station') -%}{%- endif -%}\n{%- set b = states('sensor.narwal_flow_battery') -%}\n{%- set bi = 'mdi:battery-charging' if states('sensor.narwal_flow_charging') == 'charging' else ('mdi:battery' if b|int(0) >= 95 else 'mdi:battery-' ~ ((b|int(0) // 10) * 10 if b|int(0) >= 10 else 'outline')) -%}\n{%- set db = states('sensor.narwal_flow_dust_bag_health') -%}\n## <ha-icon icon=\"{{ act[0] }}\"></ha-icon> {{ act[1] }}\n\n<ha-icon icon=\"{{ bi }}\"></ha-icon> **Battery** {{ b }}%{{ ' (charging)' if states('sensor.narwal_flow_charging') == 'charging' else '' }}&nbsp;&nbsp;&nbsp; <ha-icon icon=\"mdi:delete-variant\"></ha-icon> **Dust bag** {{ (db | float(0) | round(0) | int ~ '%') if db | is_number else 'unknown' }}\n\n### Station\n{%- set st = [('Clean water tank','dock_clean_water_tank','mdi:water'), ('Dirty water tank','dock_sewage_tank','mdi:water-opacity'), ('Dust box','dock_dust_box','mdi:tray'), ('Station dust bag','dock_station_dust_bag','mdi:sack')] %}\n| | | |\n|---|---|---|\n{%- for n, e, i in st %}\n{%- set s = states('binary_sensor.narwal_flow_' ~ e) %}\n| <ha-icon icon=\"{{ i }}\"></ha-icon> | {{ n }} | {{ '<font color=\"green\">OK</font>' if s == 'off' else ('<font color=\"orange\">Needs attention</font>' if s == 'on' else '<font color=\"gray\">No reading</font>') }} |\n{%- endfor %}\n\n### Maintenance\n{%- set mi = state_attr('binary_sensor.narwal_flow_maintenance_required','items') or [] %}\n{%- set ri = state_attr('binary_sensor.narwal_flow_replacement_required','items') or [] %}\n{%- set parts = [\n  ('Roller brush','mdi:broom',[],['roller brush']),\n  ('Side brush','mdi:fan',[],['side brush']),\n  ('Anti-winding brush','mdi:content-cut',['anti-winding brush'],[]),\n  ('Dust filter','mdi:air-filter',['dust filter'],['dust filter']),\n  ('Robot dust box','mdi:tray-full',['dust box','dust container'],['inner dust box']),\n  ('Mop','mdi:texture-box',[],['mop']),\n  ('Wash ribs','mdi:wiper',['wash ribs'],[]),\n  ('Universal wheel','mdi:tire',['universal wheel'],[]),\n  ('Cliff sensors','mdi:arrow-collapse-down',['cliff sensor'],[]),\n  ('Side distance sensor','mdi:leak',['side distance sensor'],[]),\n  ('Clean water filter','mdi:filter',[],['clear water filter']),\n  ('Station dust bag','mdi:sack',[],['station bag','dust bag'])] %}\n{%- set ns = namespace(known=[]) %}\n| | | |\n|---|---|---|\n{%- for n, i, m, r in parts %}\n{%- set ns.known = ns.known + m + r %}\n{%- set needr = (r | select('in', ri) | list | count) > 0 %}\n{%- set needm = (m | select('in', mi) | list | count) > 0 %}\n| <ha-icon icon=\"{{ i }}\"></ha-icon> | {{ n }} | {{ '<font color=\"red\">Replace</font>' if needr else ('<font color=\"orange\">Clean / check</font>' if needm else '<font color=\"green\">OK</font>') }} |\n{%- endfor %}\n{%- for x in (mi + ri) | unique if x not in ns.known %}\n| <ha-icon icon=\"mdi:wrench\"></ha-icon> | {{ x | capitalize }} | <font color=\"orange\">{{ 'Replace' if x in ri else 'Clean / check' }}</font> |\n{%- endfor %}\n\n<font color=\"gray\"><small>The robot only reports which parts need attention, not their remaining life.</small></font>\n"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Schedule",
+   "path": "schedule",
+   "icon": "mdi:calendar-clock",
+   "type": "sections",
+   "max_columns": 2,
+   "sections": [
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "markdown",
+       "content": "{% set t = states('time.narwal_flow_schedule_1_time')[:5] %}{% set on = is_state('switch.narwal_flow_schedule_1','on') %}\n# {{ t }}\n`{{ states('select.narwal_flow_schedule_1_days') }}` &nbsp; **{{ states('select.narwal_flow_schedule_1_mode') }}**\n\nMap1 · {% set names = {1:'Dining room',2:'Master bedroom',3:'Guest Room',4:'Kids Room',5:'Office',6:'Laundry',7:'Bathroom',8:'Bathroom 2',9:'Corridor',10:'Living room',11:'Kitchen'} %}{% set r = states('text.narwal_flow_schedule_1_rooms') | trim %}{% if r in ['', 'all', 'unknown'] %}Whole house{% else %}{% set ns = namespace(n=[]) %}{% for id in r.split(',') %}{% set ns.n = ns.n + [names.get(id | trim | int(0), id | trim)] %}{% endfor %}{{ ns.n | join(', ') }}{% endif %} · {{ '<font color=\"green\">On</font>' if on else '<font color=\"gray\">Off</font>' }}"
+      },
+      {
+       "type": "tile",
+       "entity": "switch.narwal_flow_schedule_1",
+       "name": "Enabled",
+       "icon": "mdi:calendar-clock",
+       "features": [
+        {
+         "type": "toggle"
+        }
+       ],
+       "features_position": "inline",
+       "tap_action": {
+        "action": "toggle"
+       }
+      },
+      {
+       "type": "entities",
+       "entities": [
+        {
+         "entity": "time.narwal_flow_schedule_1_time",
+         "name": "Time"
+        },
+        {
+         "entity": "select.narwal_flow_schedule_1_days",
+         "name": "Repeat"
+        },
+        {
+         "entity": "select.narwal_flow_schedule_1_mode",
+         "name": "Mode"
+        },
+        {
+         "entity": "text.narwal_flow_schedule_1_rooms",
+         "name": "Rooms (ids in order, or all)"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "markdown",
+       "content": "{% set t = states('time.narwal_flow_schedule_2_time')[:5] %}{% set on = is_state('switch.narwal_flow_schedule_2','on') %}\n# {{ t }}\n`{{ states('select.narwal_flow_schedule_2_days') }}` &nbsp; **{{ states('select.narwal_flow_schedule_2_mode') }}**\n\nMap1 · {% set names = {1:'Dining room',2:'Master bedroom',3:'Guest Room',4:'Kids Room',5:'Office',6:'Laundry',7:'Bathroom',8:'Bathroom 2',9:'Corridor',10:'Living room',11:'Kitchen'} %}{% set r = states('text.narwal_flow_schedule_2_rooms') | trim %}{% if r in ['', 'all', 'unknown'] %}Whole house{% else %}{% set ns = namespace(n=[]) %}{% for id in r.split(',') %}{% set ns.n = ns.n + [names.get(id | trim | int(0), id | trim)] %}{% endfor %}{{ ns.n | join(', ') }}{% endif %} · {{ '<font color=\"green\">On</font>' if on else '<font color=\"gray\">Off</font>' }}"
+      },
+      {
+       "type": "tile",
+       "entity": "switch.narwal_flow_schedule_2",
+       "name": "Enabled",
+       "icon": "mdi:calendar-clock",
+       "features": [
+        {
+         "type": "toggle"
+        }
+       ],
+       "features_position": "inline",
+       "tap_action": {
+        "action": "toggle"
+       }
+      },
+      {
+       "type": "entities",
+       "entities": [
+        {
+         "entity": "time.narwal_flow_schedule_2_time",
+         "name": "Time"
+        },
+        {
+         "entity": "select.narwal_flow_schedule_2_days",
+         "name": "Repeat"
+        },
+        {
+         "entity": "select.narwal_flow_schedule_2_mode",
+         "name": "Mode"
+        },
+        {
+         "entity": "text.narwal_flow_schedule_2_rooms",
+         "name": "Rooms (ids in order, or all)"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "History",
+   "path": "history",
+   "icon": "mdi:clipboard-text-clock-outline",
+   "type": "sections",
+   "max_columns": 2,
+   "sections": [
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Main Map",
+       "heading_style": "title"
+      },
+      {
+       "type": "markdown",
+       "content": "No cleans recorded yet. Every clean from now on (from HA, the app or the robot's own schedule) appears here.",
+       "visibility": [
+        {
+         "condition": "state",
+         "entity": "sensor.narwal_flow_history_1",
+         "state": ""
+        }
+       ]
+      },
+      {
+       "type": "markdown",
+       "content": "{% set v = states('sensor.narwal_flow_history_1') %}{% set p = v.split('|') %}{% set ml = {'sweep':'Vacuum','mop':'Mop','sweep_mop':'Vacuum and Mop','sweep_then_mop':'Vacuum then Mop'} %}{% if p|length >= 7 %}{% set m = ml.get(p[3], p[3]) %}{% set s = as_local(as_datetime(p[0])) %}{% set res = p[4] %}{% set d = p[6]|int(0) %}\n## {% if res.startswith('error') %}<ha-icon icon=\"mdi:alert\"></ha-icon>{% elif res == 'ended' %}<ha-icon icon=\"mdi:information\"></ha-icon>{% else %}<ha-icon icon=\"mdi:check-circle\"></ha-icon>{% endif %} {{ m }}{{ ' interrupted' if res == 'ended' }}\n{% if res.startswith('error') %}<ha-alert alert-type=\"error\">Task error: {{ res[6:] | replace('_',' ') }}</ha-alert>{% elif res == 'ended' %}<ha-alert alert-type=\"info\">Task ended early</ha-alert>{% else %}<ha-alert alert-type=\"success\">Completed</ha-alert>{% endif %}\n\n**{{ p[2] }}**<br>{{ s.strftime('%a %b %-d') }} · {{ s.strftime('%H:%M') }} - {{ p[1] }}\n\n| <ha-icon icon=\"mdi:texture-box\"></ha-icon> **{{ p[5] }}** ft² | <ha-icon icon=\"mdi:clock-outline\"></ha-icon> **{{ (d ~ ' s') if d < 60 else ((d / 60) | round(0) | int ~ ' min') }}** |\n|:--|:--|\n| Cleaning area | Cleaning duration |\n{% if p|length >= 8 and p[7] %}\n\n<img src=\"/local/narwal_history/{{ p[7] }}\" width=\"100%\">\n{% endif %}\n{% endif %}",
+       "visibility": [
+        {
+         "condition": "state",
+         "entity": "sensor.narwal_flow_history_1",
+         "state_not": ""
+        }
+       ]
+      },
+      {
+       "type": "markdown",
+       "content": "{% set v = states('sensor.narwal_flow_history_2') %}{% set p = v.split('|') %}{% set ml = {'sweep':'Vacuum','mop':'Mop','sweep_mop':'Vacuum and Mop','sweep_then_mop':'Vacuum then Mop'} %}{% if p|length >= 7 %}{% set m = ml.get(p[3], p[3]) %}{% set s = as_local(as_datetime(p[0])) %}{% set res = p[4] %}{% set d = p[6]|int(0) %}\n## {% if res.startswith('error') %}<ha-icon icon=\"mdi:alert\"></ha-icon>{% elif res == 'ended' %}<ha-icon icon=\"mdi:information\"></ha-icon>{% else %}<ha-icon icon=\"mdi:check-circle\"></ha-icon>{% endif %} {{ m }}{{ ' interrupted' if res == 'ended' }}\n{% if res.startswith('error') %}<ha-alert alert-type=\"error\">Task error: {{ res[6:] | replace('_',' ') }}</ha-alert>{% elif res == 'ended' %}<ha-alert alert-type=\"info\">Task ended early</ha-alert>{% else %}<ha-alert alert-type=\"success\">Completed</ha-alert>{% endif %}\n\n**{{ p[2] }}**<br>{{ s.strftime('%a %b %-d') }} · {{ s.strftime('%H:%M') }} - {{ p[1] }}\n\n| <ha-icon icon=\"mdi:texture-box\"></ha-icon> **{{ p[5] }}** ft² | <ha-icon icon=\"mdi:clock-outline\"></ha-icon> **{{ (d ~ ' s') if d < 60 else ((d / 60) | round(0) | int ~ ' min') }}** |\n|:--|:--|\n| Cleaning area | Cleaning duration |\n{% if p|length >= 8 and p[7] %}\n\n<img src=\"/local/narwal_history/{{ p[7] }}\" width=\"100%\">\n{% endif %}\n{% endif %}",
+       "visibility": [
+        {
+         "condition": "state",
+         "entity": "sensor.narwal_flow_history_2",
+         "state_not": ""
+        }
+       ]
+      },
+      {
+       "type": "markdown",
+       "content": "{% set v = states('sensor.narwal_flow_history_3') %}{% set p = v.split('|') %}{% set ml = {'sweep':'Vacuum','mop':'Mop','sweep_mop':'Vacuum and Mop','sweep_then_mop':'Vacuum then Mop'} %}{% if p|length >= 7 %}{% set m = ml.get(p[3], p[3]) %}{% set s = as_local(as_datetime(p[0])) %}{% set res = p[4] %}{% set d = p[6]|int(0) %}\n## {% if res.startswith('error') %}<ha-icon icon=\"mdi:alert\"></ha-icon>{% elif res == 'ended' %}<ha-icon icon=\"mdi:information\"></ha-icon>{% else %}<ha-icon icon=\"mdi:check-circle\"></ha-icon>{% endif %} {{ m }}{{ ' interrupted' if res == 'ended' }}\n{% if res.startswith('error') %}<ha-alert alert-type=\"error\">Task error: {{ res[6:] | replace('_',' ') }}</ha-alert>{% elif res == 'ended' %}<ha-alert alert-type=\"info\">Task ended early</ha-alert>{% else %}<ha-alert alert-type=\"success\">Completed</ha-alert>{% endif %}\n\n**{{ p[2] }}**<br>{{ s.strftime('%a %b %-d') }} · {{ s.strftime('%H:%M') }} - {{ p[1] }}\n\n| <ha-icon icon=\"mdi:texture-box\"></ha-icon> **{{ p[5] }}** ft² | <ha-icon icon=\"mdi:clock-outline\"></ha-icon> **{{ (d ~ ' s') if d < 60 else ((d / 60) | round(0) | int ~ ' min') }}** |\n|:--|:--|\n| Cleaning area | Cleaning duration |\n{% if p|length >= 8 and p[7] %}\n\n<img src=\"/local/narwal_history/{{ p[7] }}\" width=\"100%\">\n{% endif %}\n{% endif %}",
+       "visibility": [
+        {
+         "condition": "state",
+         "entity": "sensor.narwal_flow_history_3",
+         "state_not": ""
+        }
+       ]
+      },
+      {
+       "type": "markdown",
+       "content": "{% set v = states('sensor.narwal_flow_history_4') %}{% set p = v.split('|') %}{% set ml = {'sweep':'Vacuum','mop':'Mop','sweep_mop':'Vacuum and Mop','sweep_then_mop':'Vacuum then Mop'} %}{% if p|length >= 7 %}{% set m = ml.get(p[3], p[3]) %}{% set s = as_local(as_datetime(p[0])) %}{% set res = p[4] %}{% set d = p[6]|int(0) %}\n## {% if res.startswith('error') %}<ha-icon icon=\"mdi:alert\"></ha-icon>{% elif res == 'ended' %}<ha-icon icon=\"mdi:information\"></ha-icon>{% else %}<ha-icon icon=\"mdi:check-circle\"></ha-icon>{% endif %} {{ m }}{{ ' interrupted' if res == 'ended' }}\n{% if res.startswith('error') %}<ha-alert alert-type=\"error\">Task error: {{ res[6:] | replace('_',' ') }}</ha-alert>{% elif res == 'ended' %}<ha-alert alert-type=\"info\">Task ended early</ha-alert>{% else %}<ha-alert alert-type=\"success\">Completed</ha-alert>{% endif %}\n\n**{{ p[2] }}**<br>{{ s.strftime('%a %b %-d') }} · {{ s.strftime('%H:%M') }} - {{ p[1] }}\n\n| <ha-icon icon=\"mdi:texture-box\"></ha-icon> **{{ p[5] }}** ft² | <ha-icon icon=\"mdi:clock-outline\"></ha-icon> **{{ (d ~ ' s') if d < 60 else ((d / 60) | round(0) | int ~ ' min') }}** |\n|:--|:--|\n| Cleaning area | Cleaning duration |\n{% if p|length >= 8 and p[7] %}\n\n<img src=\"/local/narwal_history/{{ p[7] }}\" width=\"100%\">\n{% endif %}\n{% endif %}",
+       "visibility": [
+        {
+         "condition": "state",
+         "entity": "sensor.narwal_flow_history_4",
+         "state_not": ""
+        }
+       ]
+      },
+      {
+       "type": "markdown",
+       "content": "{% set v = states('sensor.narwal_flow_history_5') %}{% set p = v.split('|') %}{% set ml = {'sweep':'Vacuum','mop':'Mop','sweep_mop':'Vacuum and Mop','sweep_then_mop':'Vacuum then Mop'} %}{% if p|length >= 7 %}{% set m = ml.get(p[3], p[3]) %}{% set s = as_local(as_datetime(p[0])) %}{% set res = p[4] %}{% set d = p[6]|int(0) %}\n## {% if res.startswith('error') %}<ha-icon icon=\"mdi:alert\"></ha-icon>{% elif res == 'ended' %}<ha-icon icon=\"mdi:information\"></ha-icon>{% else %}<ha-icon icon=\"mdi:check-circle\"></ha-icon>{% endif %} {{ m }}{{ ' interrupted' if res == 'ended' }}\n{% if res.startswith('error') %}<ha-alert alert-type=\"error\">Task error: {{ res[6:] | replace('_',' ') }}</ha-alert>{% elif res == 'ended' %}<ha-alert alert-type=\"info\">Task ended early</ha-alert>{% else %}<ha-alert alert-type=\"success\">Completed</ha-alert>{% endif %}\n\n**{{ p[2] }}**<br>{{ s.strftime('%a %b %-d') }} · {{ s.strftime('%H:%M') }} - {{ p[1] }}\n\n| <ha-icon icon=\"mdi:texture-box\"></ha-icon> **{{ p[5] }}** ft² | <ha-icon icon=\"mdi:clock-outline\"></ha-icon> **{{ (d ~ ' s') if d < 60 else ((d / 60) | round(0) | int ~ ' min') }}** |\n|:--|:--|\n| Cleaning area | Cleaning duration |\n{% if p|length >= 8 and p[7] %}\n\n<img src=\"/local/narwal_history/{{ p[7] }}\" width=\"100%\">\n{% endif %}\n{% endif %}",
+       "visibility": [
+        {
+         "condition": "state",
+         "entity": "sensor.narwal_flow_history_5",
+         "state_not": ""
+        }
+       ]
+      },
+      {
+       "type": "markdown",
+       "content": "{% set v = states('sensor.narwal_flow_history_6') %}{% set p = v.split('|') %}{% set ml = {'sweep':'Vacuum','mop':'Mop','sweep_mop':'Vacuum and Mop','sweep_then_mop':'Vacuum then Mop'} %}{% if p|length >= 7 %}{% set m = ml.get(p[3], p[3]) %}{% set s = as_local(as_datetime(p[0])) %}{% set res = p[4] %}{% set d = p[6]|int(0) %}\n## {% if res.startswith('error') %}<ha-icon icon=\"mdi:alert\"></ha-icon>{% elif res == 'ended' %}<ha-icon icon=\"mdi:information\"></ha-icon>{% else %}<ha-icon icon=\"mdi:check-circle\"></ha-icon>{% endif %} {{ m }}{{ ' interrupted' if res == 'ended' }}\n{% if res.startswith('error') %}<ha-alert alert-type=\"error\">Task error: {{ res[6:] | replace('_',' ') }}</ha-alert>{% elif res == 'ended' %}<ha-alert alert-type=\"info\">Task ended early</ha-alert>{% else %}<ha-alert alert-type=\"success\">Completed</ha-alert>{% endif %}\n\n**{{ p[2] }}**<br>{{ s.strftime('%a %b %-d') }} · {{ s.strftime('%H:%M') }} - {{ p[1] }}\n\n| <ha-icon icon=\"mdi:texture-box\"></ha-icon> **{{ p[5] }}** ft² | <ha-icon icon=\"mdi:clock-outline\"></ha-icon> **{{ (d ~ ' s') if d < 60 else ((d / 60) | round(0) | int ~ ' min') }}** |\n|:--|:--|\n| Cleaning area | Cleaning duration |\n{% if p|length >= 8 and p[7] %}\n\n<img src=\"/local/narwal_history/{{ p[7] }}\" width=\"100%\">\n{% endif %}\n{% endif %}",
+       "visibility": [
+        {
+         "condition": "state",
+         "entity": "sensor.narwal_flow_history_6",
+         "state_not": ""
+        }
+       ]
+      },
+      {
+       "type": "markdown",
+       "content": "{% set v = states('sensor.narwal_flow_history_7') %}{% set p = v.split('|') %}{% set ml = {'sweep':'Vacuum','mop':'Mop','sweep_mop':'Vacuum and Mop','sweep_then_mop':'Vacuum then Mop'} %}{% if p|length >= 7 %}{% set m = ml.get(p[3], p[3]) %}{% set s = as_local(as_datetime(p[0])) %}{% set res = p[4] %}{% set d = p[6]|int(0) %}\n## {% if res.startswith('error') %}<ha-icon icon=\"mdi:alert\"></ha-icon>{% elif res == 'ended' %}<ha-icon icon=\"mdi:information\"></ha-icon>{% else %}<ha-icon icon=\"mdi:check-circle\"></ha-icon>{% endif %} {{ m }}{{ ' interrupted' if res == 'ended' }}\n{% if res.startswith('error') %}<ha-alert alert-type=\"error\">Task error: {{ res[6:] | replace('_',' ') }}</ha-alert>{% elif res == 'ended' %}<ha-alert alert-type=\"info\">Task ended early</ha-alert>{% else %}<ha-alert alert-type=\"success\">Completed</ha-alert>{% endif %}\n\n**{{ p[2] }}**<br>{{ s.strftime('%a %b %-d') }} · {{ s.strftime('%H:%M') }} - {{ p[1] }}\n\n| <ha-icon icon=\"mdi:texture-box\"></ha-icon> **{{ p[5] }}** ft² | <ha-icon icon=\"mdi:clock-outline\"></ha-icon> **{{ (d ~ ' s') if d < 60 else ((d / 60) | round(0) | int ~ ' min') }}** |\n|:--|:--|\n| Cleaning area | Cleaning duration |\n{% if p|length >= 8 and p[7] %}\n\n<img src=\"/local/narwal_history/{{ p[7] }}\" width=\"100%\">\n{% endif %}\n{% endif %}",
+       "visibility": [
+        {
+         "condition": "state",
+         "entity": "sensor.narwal_flow_history_7",
+         "state_not": ""
+        }
+       ]
+      },
+      {
+       "type": "markdown",
+       "content": "{% set v = states('sensor.narwal_flow_history_8') %}{% set p = v.split('|') %}{% set ml = {'sweep':'Vacuum','mop':'Mop','sweep_mop':'Vacuum and Mop','sweep_then_mop':'Vacuum then Mop'} %}{% if p|length >= 7 %}{% set m = ml.get(p[3], p[3]) %}{% set s = as_local(as_datetime(p[0])) %}{% set res = p[4] %}{% set d = p[6]|int(0) %}\n## {% if res.startswith('error') %}<ha-icon icon=\"mdi:alert\"></ha-icon>{% elif res == 'ended' %}<ha-icon icon=\"mdi:information\"></ha-icon>{% else %}<ha-icon icon=\"mdi:check-circle\"></ha-icon>{% endif %} {{ m }}{{ ' interrupted' if res == 'ended' }}\n{% if res.startswith('error') %}<ha-alert alert-type=\"error\">Task error: {{ res[6:] | replace('_',' ') }}</ha-alert>{% elif res == 'ended' %}<ha-alert alert-type=\"info\">Task ended early</ha-alert>{% else %}<ha-alert alert-type=\"success\">Completed</ha-alert>{% endif %}\n\n**{{ p[2] }}**<br>{{ s.strftime('%a %b %-d') }} · {{ s.strftime('%H:%M') }} - {{ p[1] }}\n\n| <ha-icon icon=\"mdi:texture-box\"></ha-icon> **{{ p[5] }}** ft² | <ha-icon icon=\"mdi:clock-outline\"></ha-icon> **{{ (d ~ ' s') if d < 60 else ((d / 60) | round(0) | int ~ ' min') }}** |\n|:--|:--|\n| Cleaning area | Cleaning duration |\n{% if p|length >= 8 and p[7] %}\n\n<img src=\"/local/narwal_history/{{ p[7] }}\" width=\"100%\">\n{% endif %}\n{% endif %}",
+       "visibility": [
+        {
+         "condition": "state",
+         "entity": "sensor.narwal_flow_history_8",
+         "state_not": ""
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "All robot events",
+       "heading_style": "subtitle"
+      },
+      {
+       "type": "logbook",
+       "entities": [
+        "vacuum.narwal_flow_vacuum",
+        "binary_sensor.narwal_flow_error",
+        "sensor.narwal_flow_last_clean_result"
+       ],
+       "hours_to_show": 72
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Settings",
+   "path": "settings",
+   "icon": "mdi:cog",
+   "type": "sections",
+   "max_columns": 2,
+   "sections": [
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Robot",
+       "icon": "mdi:robot-vacuum"
+      },
+      {
+       "type": "entities",
+       "entities": [
+        {
+         "entity": "sensor.narwal_flow_firmware_version",
+         "name": "Robot firmware",
+         "icon": "mdi:chip"
+        },
+        {
+         "type": "attribute",
+         "entity": "update.narwal_flow_robot_vacuum",
+         "attribute": "installed_version",
+         "name": "Integration version",
+         "icon": "mdi:puzzle"
+        },
+        {
+         "type": "attribute",
+         "entity": "update.narwal_flow_robot_vacuum",
+         "attribute": "latest_version",
+         "name": "Integration latest",
+         "icon": "mdi:puzzle-check"
+        },
+        {
+         "entity": "sensor.narwal_flow_battery",
+         "name": "Battery"
+        },
+        {
+         "entity": "sensor.narwal_flow_charging",
+         "name": "Charging"
+        },
+        {
+         "entity": "sensor.narwal_flow_dust_bag_health",
+         "name": "Station dust bag"
+        },
+        {
+         "entity": "binary_sensor.narwal_flow_error",
+         "name": "Robot error"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Floor cleaning defaults",
+       "icon": "mdi:broom"
+      },
+      {
+       "type": "entities",
+       "entities": [
+        {
+         "entity": "select.narwal_flow_mode",
+         "name": "Mode"
+        },
+        {
+         "entity": "select.narwal_flow_suction",
+         "name": "Suction"
+        },
+        {
+         "entity": "select.narwal_flow_water",
+         "name": "Water (mop humidity)"
+        },
+        {
+         "entity": "select.narwal_flow_scrub",
+         "name": "Scrub"
+        },
+        {
+         "entity": "select.narwal_flow_route",
+         "name": "Route"
+        },
+        {
+         "entity": "select.narwal_flow_passes",
+         "name": "Passes"
+        }
+       ]
+      },
+      {
+       "type": "markdown",
+       "content": "<font color=\"gray\"><small>Used by the map, Whole House Clean and the schedules. Same controls as on the Clean page.</small></font>"
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Base station",
+       "icon": "mdi:home-variant"
+      },
+      {
+       "type": "entities",
+       "entities": [
+        {
+         "entity": "binary_sensor.narwal_flow_dock_clean_water_tank",
+         "name": "Clean water tank"
+        },
+        {
+         "entity": "binary_sensor.narwal_flow_dock_sewage_tank",
+         "name": "Dirty water tank"
+        },
+        {
+         "entity": "binary_sensor.narwal_flow_dock_dust_box",
+         "name": "Dust box"
+        },
+        {
+         "entity": "binary_sensor.narwal_flow_dock_station_dust_bag",
+         "name": "Station dust bag"
+        },
+        {
+         "entity": "binary_sensor.narwal_flow_maintenance_required",
+         "name": "Maintenance needed"
+        },
+        {
+         "entity": "binary_sensor.narwal_flow_replacement_required",
+         "name": "Part replacement needed"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Map display",
+       "icon": "mdi:map"
+      },
+      {
+       "type": "entities",
+       "entities": [
+        {
+         "entity": "switch.narwal_flow_show_room_labels",
+         "name": "Room labels"
+        },
+        {
+         "entity": "switch.narwal_flow_show_furniture",
+         "name": "Furniture"
+        },
+        {
+         "entity": "switch.narwal_flow_show_furniture_labels",
+         "name": "Furniture labels"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "markdown",
+       "content": "### Only in the Narwal app for now\nThese settings exist on the robot but the integration can't read or change them yet: **volume, Do Not Disturb, carpet handling, base station options** (auto-empty, mop wash interval, drying time, water temperature), **robot firmware updates, consumable life %, obstacle photos**.\n\n<font color=\"gray\"><small>The \"Integration\" line is the Home Assistant integration, not the robot's firmware. Installing an integration update removes our local patches until they are re-applied.</small></font>"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

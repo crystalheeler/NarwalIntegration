@@ -1,0 +1,204 @@
+"""Fork additions: schedules, history, dashboard clean service, Vacuum dashboard."""
+
+from __future__ import annotations
+
+from datetime import timedelta
+from unittest.mock import patch
+
+from homeassistant.components.lovelace.const import LOVELACE_DATA
+from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.helpers import entity_registry as er
+from homeassistant.setup import async_setup_component
+from homeassistant.util import dt as dt_util
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    async_fire_time_changed,
+    async_mock_service,
+)
+
+from custom_components.narwal.const import DOMAIN
+
+P = "narwal_flow"
+
+
+async def _setup(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    await async_setup_component(hass, "http", {})
+    await async_setup_component(hass, "lovelace", {})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+
+async def test_entities_and_dashboard_created(
+    hass: HomeAssistant, flow_entry: MockConfigEntry, silent_robot
+) -> None:
+    await _setup(hass, flow_entry)
+    for entity_id in (
+        f"switch.{P}_schedule_1",
+        f"switch.{P}_schedule_2",
+        f"time.{P}_schedule_1_time",
+        f"select.{P}_schedule_1_days",
+        f"select.{P}_schedule_2_mode",
+        f"text.{P}_schedule_1_rooms",
+        f"sensor.{P}_history_1",
+        f"sensor.{P}_history_8",
+    ):
+        assert hass.states.get(entity_id) is not None, entity_id
+    assert hass.states.get(f"switch.{P}_schedule_1").state == "off"
+    assert hass.states.get(f"time.{P}_schedule_1_time").state == "09:00:00"
+    assert hass.states.get(f"text.{P}_schedule_1_rooms").state == "all"
+    assert hass.states.get(f"sensor.{P}_history_1").state == ""
+
+    dashboards = hass.data[LOVELACE_DATA].dashboards
+    assert "narwal-vacuum" in dashboards
+    config = await dashboards["narwal-vacuum"].async_load(False)
+    assert [v["path"] for v in config["views"]] == ["narwal", "schedule", "history", "settings"]
+    text = str(config)
+    assert "input_text." not in text and "automation." not in text and "script." not in text
+    resources = hass.data[LOVELACE_DATA].resources
+    assert any("xiaomi-vacuum-map-card" in r["url"] for r in resources.async_items())
+
+
+async def test_migrates_old_helpers_and_dashboard(
+    hass: HomeAssistant, flow_entry: MockConfigEntry, silent_robot
+) -> None:
+    hass.states.async_set("input_text.narwal_schedule_1_rooms", "6")
+    hass.states.async_set("input_datetime.narwal_schedule_1_time", "06:30:00")
+    hass.states.async_set("input_select.narwal_schedule_1_mode", "Vacuum")
+    hass.states.async_set("automation.narwal_schedule_1", "on")
+    hass.states.async_set("input_text.narwal_history_1", "2026-12-10T06:30:00-06:00|07:34|Laundry|Vacuum|done|236.8|3840|1796905803.png")
+
+    await async_setup_component(hass, "http", {})
+    await async_setup_component(hass, "lovelace", {})
+    from homeassistant.components.lovelace.dashboard import DashboardsCollection
+
+    handler = hass.data["websocket_api"]["lovelace/dashboards/list"][0]
+    collection: DashboardsCollection = handler.__self__.storage_collection
+    await collection.async_create_item(
+        {"url_path": "narwal-vacuum", "title": "Vacuum", "mode": "storage"}
+    )
+    old = {
+        "views": [
+            {
+                "cards": [
+                    {"type": "tile", "entity": "automation.narwal_schedule_1"},
+                    {"type": "markdown", "content": "{{ states('input_text.narwal_history_1') }} {{ states('input_text.narwal_history_10x') }}"},
+                    {"service": "script.narwal_clean_rooms", "rooms": "[[selection]]"},
+                ]
+            }
+        ]
+    }
+    await hass.data[LOVELACE_DATA].dashboards["narwal-vacuum"].async_save(old)
+
+    flow_entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(flow_entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert hass.states.get(f"switch.{P}_schedule_1").state == "on"
+    assert hass.states.get(f"time.{P}_schedule_1_time").state == "06:30:00"
+    assert hass.states.get(f"select.{P}_schedule_1_mode").state == "Vacuum"
+    assert hass.states.get(f"text.{P}_schedule_1_rooms").state == "6"
+    assert hass.states.get(f"sensor.{P}_history_1").state.startswith("2026-12-10T06:30")
+
+    config = await hass.data[LOVELACE_DATA].dashboards["narwal-vacuum"].async_load(False)
+    cards = config["views"][0]["cards"]
+    assert cards[0]["entity"] == f"switch.{P}_schedule_1"
+    assert f"sensor.{P}_history_1'" in cards[1]["content"]
+    assert "input_text.narwal_history_10x" in cards[1]["content"]  # not a known id
+    assert cards[2]["service"] == "narwal.clean_rooms_dashboard"
+
+
+async def test_schedule_fires_clean_and_history_records(
+    hass: HomeAssistant, flow_entry: MockConfigEntry, silent_robot
+) -> None:
+    await _setup(hass, flow_entry)
+    calls: list[ServiceCall] = []
+
+    async def fake_clean(call: ServiceCall) -> None:
+        calls.append(call)
+
+    hass.services.async_register(DOMAIN, "clean_rooms", fake_clean)
+
+    await hass.services.async_call(
+        "text", "set_value", {"entity_id": f"text.{P}_schedule_1_rooms", "value": "6, 2"}, blocking=True
+    )
+    await hass.services.async_call(
+        "select", "select_option", {"entity_id": f"select.{P}_schedule_1_mode", "option": "Vacuum"}, blocking=True
+    )
+    target = dt_util.now().replace(second=0, microsecond=0) + timedelta(minutes=2)
+    await hass.services.async_call(
+        "time", "set_value", {"entity_id": f"time.{P}_schedule_1_time", "time": target.strftime("%H:%M:%S")}, blocking=True
+    )
+    await hass.services.async_call(
+        "switch", "turn_on", {"entity_id": f"switch.{P}_schedule_1"}, blocking=True
+    )
+    async_fire_time_changed(hass, target)
+    await hass.async_block_till_done()
+    async_fire_time_changed(hass, target + timedelta(seconds=1))  # same minute: once only
+    await hass.async_block_till_done()
+    assert len(calls) == 1
+    assert calls[0].data["rooms"] == [6, 2]
+    assert calls[0].data["mode"] == "vacuum"
+
+    # The call_service event named the rooms; now the robot cleans and docks.
+    vac = er.async_get(hass).async_get_entity_id("vacuum", DOMAIN, flow_entry.data["device_id"])
+    runtime = flow_entry.runtime_data.lp
+    runtime.data["run"]["rooms"] = "Laundry, Master bedroom"  # map names unknown in the test
+    hass.states.async_set(vac, "docked")
+    await hass.async_block_till_done()
+    hass.states.async_set(vac, "cleaning")
+    await hass.async_block_till_done()
+    assert runtime.data["run"]["start"]
+    hass.states.async_set(f"sensor.{P}_cleaning_area", "22")
+    await hass.async_block_till_done()
+    hass.states.async_set(vac, "docked")
+    await hass.async_block_till_done()
+    with patch(
+        "homeassistant.components.camera.async_get_image",
+        side_effect=Exception("no camera in test"),
+    ):
+        async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=25))
+        await hass.async_block_till_done()
+    record = hass.states.get(f"sensor.{P}_history_1").state
+    parts = record.split("|")
+    assert len(parts) == 8, record
+    assert parts[2] == "Laundry, Master bedroom"
+    assert parts[3] == "Vacuum"
+    assert parts[5] == "236.8"
+    assert parts[4] == "ended"  # under two minutes
+    assert runtime.data["run"]["start"] == ""
+
+
+async def test_dashboard_clean_service_uses_clean_page_settings(
+    hass: HomeAssistant, flow_entry: MockConfigEntry, silent_robot
+) -> None:
+    await _setup(hass, flow_entry)
+    calls = async_mock_service(hass, DOMAIN, "clean_rooms")
+    await hass.services.async_call(
+        DOMAIN, "clean_rooms_dashboard", {"rooms": ["6", "11"]}, blocking=True
+    )
+    assert len(calls) == 1
+    assert calls[0].data["rooms"] == [6, 11]
+    assert "suction" in calls[0].data
+
+
+async def test_new_dashboard_uses_robot_rooms(
+    hass: HomeAssistant, flow_entry: MockConfigEntry, silent_robot
+) -> None:
+    rooms = {
+        3: {"name": "Den", "pos_x": 10.4, "pos_y": 20.6, "outline": [[1, 2], [3, 4], [5, 6]]},
+        7: {"name": "Kid's room", "pos_x": 30, "pos_y": 40, "outline": [[7, 8], [9, 10], [11, 12]]},
+    }
+    with patch("custom_components.narwal.lp_dashboard._async_robot_rooms", return_value=rooms):
+        await _setup(hass, flow_entry)
+    config = await hass.data[LOVELACE_DATA].dashboards["narwal-vacuum"].async_load(False)
+    mode = next(
+        m for m in config["views"][0]["sections"][0]["cards"][0]["map_modes"]
+        if m.get("selection_type") == "ROOM"
+    )
+    assert [s["id"] for s in mode["predefined_selections"]] == ["3", "7"]
+    assert mode["predefined_selections"][0]["label"] == {"text": "Den", "x": 10, "y": 21, "offset_y": 22}
+    assert mode["max_selections"] == 2
+    assert mode["service_call_schema"]["service"] == "narwal.clean_rooms_dashboard"
+    schedule_md = config["views"][1]["sections"][0]["cards"][0]["content"]
+    assert "{% set names = {3:'Den',7:\"Kid's room\"} %}" in schedule_md

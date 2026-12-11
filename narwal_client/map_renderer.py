@@ -210,7 +210,20 @@ def _transform_point(
     crop_height = max(1, int(rotated_height / zoom))
     left = max(0, (rotated_width - crop_width) // 2)
     top = max(0, (rotated_height - crop_height) // 2)
-    return rx - left, ry - top
+    cl, ct, _cr, _cb = _view_crop_box(crop_width, crop_height)
+    return rx - left - cl, ry - top - ct
+
+
+_VIEW_CROP = (0.02, 0.13, 0.06, 0.13)  # local patch: trim empty map margins
+
+
+def _view_crop_box(width: int, height: int) -> tuple[int, int, int, int]:
+    """Return the local-patch margin crop box for a final-size image."""
+    left = int(width * _VIEW_CROP[0])
+    top = int(height * _VIEW_CROP[1])
+    right = max(left + 1, width - int(width * _VIEW_CROP[2]))
+    bottom = max(top + 1, height - int(height * _VIEW_CROP[3]))
+    return left, top, right, bottom
 
 
 def calibration_points(
@@ -1064,14 +1077,13 @@ def _apply_view_transform(
         img = img.rotate(-rotation, expand=True)
 
     zoom = max(1.0, min(2.0, float(zoom or 1.0)))
-    if zoom <= 1.0:
-        return img
-
-    crop_width = max(1, int(img.width / zoom))
-    crop_height = max(1, int(img.height / zoom))
-    left = max(0, (img.width - crop_width) // 2)
-    top = max(0, (img.height - crop_height) // 2)
-    return img.crop((left, top, left + crop_width, top + crop_height))
+    if zoom > 1.0:
+        crop_width = max(1, int(img.width / zoom))
+        crop_height = max(1, int(img.height / zoom))
+        left = max(0, (img.width - crop_width) // 2)
+        top = max(0, (img.height - crop_height) // 2)
+        img = img.crop((left, top, left + crop_width, top + crop_height))
+    return img.crop(_view_crop_box(img.width, img.height))
 
 
 def render_map_from_compressed(

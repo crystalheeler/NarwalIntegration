@@ -964,6 +964,7 @@ class NarwalState:
     #   2 = off dock (both off-dock captures)
     # Secondary confirmation signal.
     dock_field47: int = 0
+    task_sub_state: int = 0  # local patch: field 3.6 task sub-state
     has_current_dock_presence_signal: bool = False
 
     # Base station ambient light mode from top-level base_status field 50.
@@ -1818,6 +1819,8 @@ class NarwalState:
             field3 = field3[0] if field3 else None
         current_field11 = _optional_int(decoded.get("11"))
         current_field47 = _optional_int(decoded.get("47"))
+        if isinstance(field3, dict):
+            self.task_sub_state = _optional_int(field3.get("6")) or 0
         preserve_completed_dock_confirmation = (
             self.working_status == WorkingStatus.TASK_COMPLETED
             and self.has_current_dock_presence_signal

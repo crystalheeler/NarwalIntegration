@@ -101,6 +101,8 @@ PLATFORMS: list[Platform] = [
     Platform.NUMBER,
     Platform.SWITCH,
     Platform.LIGHT,
+    Platform.TEXT,
+    Platform.TIME,
 ]
 
 CONF_SHOW_ROOM_LABELS = "show_room_labels"
