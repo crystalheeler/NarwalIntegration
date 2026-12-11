@@ -55,6 +55,7 @@ SERVICE_CLEAN_ROOMS_DASHBOARD = "clean_rooms_dashboard"
 SERVICE_REBUILD_DASHBOARD = "rebuild_dashboard"
 SERVICE_READ_ROBOT_SETTINGS = "read_robot_settings"
 SETTINGS_INTERVAL = timedelta(minutes=30)
+SERVICE_SEND_RAW_COMMAND = "send_raw_command"
 RUN_KEYS = ("rooms", "start", "status", "mode", "area")
 # Fallback names, used only when the robot has not sent its map yet.
 FALLBACK_ROOM_COUNT = 11
@@ -644,6 +645,25 @@ def async_register_lp_services(hass: HomeAssistant) -> None:
         return await runtime.async_read_settings(call.data.get("label", ""))
 
     from homeassistant.core import SupportsResponse
+
+    async def send_raw_command(call: ServiceCall) -> dict[str, Any]:
+        from .lp_raw import async_send_raw
+
+        runtime = _runtime_for_call(hass, call)
+        return await async_send_raw(
+            runtime.coordinator.client,
+            call.data["topic"],
+            call.data.get("payload"),
+            call.data.get("payload_hex"),
+            float(call.data.get("timeout", 5.0)),
+        )
+
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_SEND_RAW_COMMAND,
+        send_raw_command,
+        supports_response=SupportsResponse.ONLY,
+    )
 
     hass.services.async_register(
         DOMAIN,

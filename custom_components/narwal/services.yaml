@@ -165,3 +165,39 @@ read_robot_settings:
       example: after carpet avoid
       selector:
         text:
+
+send_raw_command:
+  name: Send raw command (debug)
+  description: >-
+    Sends one command to the robot and returns its decoded answer. For protocol
+    work. payload is nested {field number: value}; or give payload_hex.
+  fields:
+    entity_id:
+      name: Vacuum
+      description: Which robot, when you have more than one.
+      selector:
+        entity:
+          domain: vacuum
+          integration: narwal
+    topic:
+      name: Topic
+      required: true
+      example: config/get
+      selector:
+        text:
+    payload:
+      name: Payload
+      example: '{"1": {"7": 1}}'
+      selector:
+        object:
+    payload_hex:
+      name: Payload (hex)
+      selector:
+        text:
+    timeout:
+      name: Timeout (s)
+      default: 5
+      selector:
+        number:
+          min: 1
+          max: 30

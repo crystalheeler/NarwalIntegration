@@ -5,6 +5,8 @@ from __future__ import annotations
 from datetime import timedelta
 from unittest.mock import patch
 
+import pytest
+
 from homeassistant.components.lovelace.const import LOVELACE_DATA
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.helpers import entity_registry as er
@@ -330,3 +332,26 @@ def test_decode_settings_names_values() -> None:
     assert out["robot_language"] == "en"
     assert out["voice"] == "male"
     assert decode({}) == {}
+
+
+def test_raw_encode_round_trip() -> None:
+    import blackboxprotobuf
+
+    from custom_components.narwal.lp_raw import encode
+
+    raw = encode({"1": {"7": 1, "3": {"1": "America/Chicago"}}, "2": [5, 6], "4": "hex:0a00"})
+    decoded, _ = blackboxprotobuf.decode_message(raw)
+    assert decoded["1"]["7"] == 1
+    assert decoded["2"] == [5, 6]
+    assert encode({"1": -1}) == bytes.fromhex("08ffffffffffffffffff01")
+
+
+async def test_send_raw_command_blocks_wifi_topic(
+    hass: HomeAssistant, flow_entry: MockConfigEntry, silent_robot
+) -> None:
+    await _setup(hass, flow_entry)
+    with pytest.raises(ValueError):
+        await hass.services.async_call(
+            DOMAIN, "send_raw_command", {"topic": "/developer/get_robot_info"},
+            blocking=True, return_response=True,
+        )
