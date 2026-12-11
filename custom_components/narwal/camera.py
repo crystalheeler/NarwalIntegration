@@ -346,7 +346,7 @@ class NarwalMapCamera(NarwalEntity, Camera):
                 "y": round(grid_pos[1], 1),
                 "a": round(display.robot_heading, 1),
             }
-        if display.has_trajectory:
+        if display.has_trajectory and getattr(display, "_lp_show_trail", True):
             if trail_points is None:
                 trail_points = display.trajectory_render_points()
             segments: list[list[list[float]]] = []
@@ -395,7 +395,7 @@ class NarwalMapCamera(NarwalEntity, Camera):
         """
         trail_points = (
             display.trajectory_render_points()
-            if display and display.has_trajectory
+            if display and display.has_trajectory and getattr(display, "_lp_show_trail", True)
             else None
         )
         png_bytes = cls._render_overlay_image(
@@ -439,7 +439,7 @@ class NarwalMapCamera(NarwalEntity, Camera):
         from .narwal_client.map_renderer import render_overlay
 
         native_trail = None
-        if display and display.has_trajectory:
+        if display and display.has_trajectory and getattr(display, "_lp_show_trail", True):
             native_trail = cls._native_trajectory_grid_points(
                 trail_points
                 if trail_points is not None
@@ -477,6 +477,17 @@ class NarwalMapCamera(NarwalEntity, Camera):
         """Re-render the map when new data arrives from the coordinator."""
         state = self.coordinator.client.state
         display = state.map_display_data
+        # local patch: trail only while a task runs, plus 3 min grace
+        _lp_now = time.monotonic()
+        if any(getattr(state, _n, False) for _n in (
+            "is_cleaning", "is_returning",
+            "has_recent_active_working_status", "has_paused_clean_task_context",
+            "has_assumed_robot_clean",
+        )):
+            self._lp_trail_until = _lp_now + 180
+        _lp_show = _lp_now < getattr(self, "_lp_trail_until", 0)
+        if display is not None:
+            display._lp_show_trail = _lp_show
 
         static_map = state.map_data
         if (
@@ -506,6 +517,7 @@ class NarwalMapCamera(NarwalEntity, Camera):
                 display.robot_y,
                 display.robot_heading,
                 self._trajectory_cache_key(display),
+                _lp_show,
             )
         else:
             new_key = (static_ts, map_options_key, view_options_key)
