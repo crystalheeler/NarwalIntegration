@@ -48,6 +48,12 @@ _ON_OFF = {1: "on"}
 _DOCK_MODES = {2: "vacuum", 3: "mop", 4: "vacuum_and_mop", 5: "vacuum_then_mop"}
 _CARPET_MODES = {1: "cross", 2: "clean", 3: "vacuum_and_mop", 4: "avoid"}
 _REWASH_AREA = {1: "323 ft²", 2: "215 ft²", 3: "161 ft²"}
+# Freo Mind custom values. Confirmed: re-mop 2/3, coverage 2 intensive, suction
+# 3 strong, humidity 3 high; the rest follow the integration's suction/water scales.
+_FREO_REMOP = {1: "1", 2: "2", 3: "3"}
+_FREO_COVERAGE = {1: "standard", 2: "intensive"}
+_FREO_SUCTION = {1: "quiet", 2: "standard", 3: "strong", 4: "super_powerful"}
+_FREO_HUMIDITY = {1: "low", 2: "standard", 3: "high"}
 
 # Decoded from the 2026-12-11 menu walk (firmware v01.02.16.01): one app
 # setting changed at a time, read before and after.
@@ -65,10 +71,10 @@ SETTINGS_MAP: dict[str, tuple[str, dict[int, str] | None, str | None]] = {
     "pet_friendly_mode": (_CFG + "22", _ON_OFF, "off"),
     "auto_empty": (_CFG + "27", _ON_OFF, "off"),
     "auto_empty_frequency": (_CFG + "28", {1: "smart"}, "frequent"),
-    "freo_remop_limit": (_CFG + "29.1.2", None, "smart"),
-    "freo_coverage": (_CFG + "29.2.2", {2: "intensive"}, "smart"),
-    "freo_suction": (_CFG + "29.4.2", {3: "strong"}, "smart"),
-    "freo_mop_humidity": (_CFG + "29.5.2", {3: "high"}, "smart"),
+    "freo_remop_limit": (_CFG + "29.1.2", _FREO_REMOP, "smart"),
+    "freo_coverage": (_CFG + "29.2.2", _FREO_COVERAGE, "smart"),
+    "freo_suction": (_CFG + "29.4.2", _FREO_SUCTION, "smart"),
+    "freo_mop_humidity": (_CFG + "29.5.2", _FREO_HUMIDITY, "smart"),
     "auto_empty_level": (_CFG + "30", {1: "quiet"}, "strong"),
     "dust_bin_bag_disinfection": (_CFG + "31", _ON_OFF, "off"),
     "hot_water_mop_wash": (_CFG + "32", _ON_OFF, "off"),
@@ -86,6 +92,97 @@ SETTINGS_MAP: dict[str, tuple[str, dict[int, str] | None, str | None]] = {
 }
 _VOICES = {"CXX_0000": "female", "CXX_0001": "male"}
 _LABELS = {key: name for name, (key, _m, _a) in SETTINGS_MAP.items()}
+
+
+# ---------------------------------------------------------------- writing
+# config/set takes the same kind of message as config/get's field 2, but some
+# settings sit one field number higher on the way in (found by testing on
+# firmware v01.02.16.01, 2026-12-11): name -> (config/set field, {option: value}).
+_ONOFF_W = {"on": 1, "off": 0}
+WRITABLE: dict[str, tuple[int, dict[str, int]]] = {
+    "child_lock": (8, _ONOFF_W),
+    "no_stairs": (11, _ONOFF_W),
+    "mop_drying_intensity": (13, {"quiet": 1, "strong": 2, "smart": 3}),
+    "rewash_area": (14, {v: k for k, v in _REWASH_AREA.items()}),
+    "new_carpet_mode": (17, {v: k for k, v in _CARPET_MODES.items()}),
+    "dock_button_mode": (21, {v: k for k, v in _DOCK_MODES.items()}),
+    "pet_friendly_mode": (22, _ONOFF_W),
+    "auto_empty": (27, _ONOFF_W),
+    "auto_empty_frequency": (28, {"smart": 1, "frequent": 0}),
+    "auto_empty_level": (30, {"quiet": 1, "strong": 0}),
+    "dust_bin_bag_disinfection": (31, _ONOFF_W),
+    "hot_water_mop_wash": (32, _ONOFF_W),
+    "intensive_large_soiled_areas": (33, _ONOFF_W),
+    "obstacle_avoidance": (34, {"smart": 1, "safety": 2}),
+    "voice_assistant": (36, _ONOFF_W),
+    "auto_power_off": (37, _ONOFF_W),
+    "intensive_corner_cleaning": (41, {"on": 1, "off": 3}),
+    "prioritize_carpet": (45, {"on": 2, "off": 1}),
+    "carpet_focus": (46, {"on": 2, "off": 1}),
+}
+# Freo Mind: config/set 29 = {sub: {1: 1, 2: value}}, or {sub: {1: 0}} for smart.
+FREO_WRITABLE: dict[str, tuple[int, dict[int, str]]] = {
+    "freo_remop_limit": (1, _FREO_REMOP),
+    "freo_coverage": (2, _FREO_COVERAGE),
+    "freo_suction": (4, _FREO_SUCTION),
+    "freo_mop_humidity": (5, _FREO_HUMIDITY),
+}
+
+
+def options_for(name: str) -> list[str]:
+    """Options a select for this setting offers, in app order."""
+    if name in FREO_WRITABLE:
+        return ["smart", *FREO_WRITABLE[name][1].values()]
+    return list(WRITABLE[name][1])
+
+
+def _hhmm_to_seconds(value: str) -> int:
+    hours, minutes = str(value).split(":")[:2]
+    return int(hours) * 3600 + int(minutes) * 60
+
+
+def build_set_payload(
+    name: str, value: Any, flat: dict[str, Any] | None
+) -> dict[str, Any]:
+    """Return the config/set message for one setting (raises ValueError)."""
+    flat = flat or {}
+    if name == "voice_volume":
+        volume = int(value)
+        if not 0 <= volume <= 100:
+            raise ValueError("volume must be 0-100")
+        return {1: volume}
+    if name in ("do_not_disturb", "do_not_disturb_start", "do_not_disturb_end"):
+        on = flat.get(_CFG + "4.1") == 1
+        start = _as_int(flat.get(_CFG + "4.2"))
+        end = _as_int(flat.get(_CFG + "4.3"))
+        start = 79200 if start is None else start
+        end = 28800 if end is None else end
+        if name == "do_not_disturb":
+            on = value == "on" or value is True
+        elif name == "do_not_disturb_start":
+            start = _hhmm_to_seconds(value)
+        else:
+            end = _hhmm_to_seconds(value)
+        return {5: {1: 1 if on else 0, 2: start, 3: end}}
+    if name == "rewash_strategy":
+        mapping = {"by_area": 1, "smart_zone": 2}
+        if value not in mapping:
+            raise ValueError(f"{name}: unknown option {value!r}")
+        return {18: {1: mapping[value]}}
+    if name in FREO_WRITABLE:
+        sub, mapping = FREO_WRITABLE[name]
+        if value == "smart":
+            return {29: {sub: {1: 0}}}
+        reverse = {label: raw for raw, label in mapping.items()}
+        if value not in reverse:
+            raise ValueError(f"{name}: unknown option {value!r}")
+        return {29: {sub: {1: 1, 2: reverse[value]}}}
+    if name not in WRITABLE:
+        raise ValueError(f"{name} can't be changed from Home Assistant yet")
+    field, mapping = WRITABLE[name]
+    if value not in mapping:
+        raise ValueError(f"{name}: unknown option {value!r}")
+    return {field: mapping[value]}
 
 
 def _as_int(value: Any) -> int | None:
@@ -203,6 +300,23 @@ class SettingsReader:
         self.last_changes: list[str] = []
         self.failed: list[str] = []
         self.decoded: dict[str, Any] = {}
+
+    async def async_write(self, name: str, value: Any) -> dict[str, Any]:
+        """Change one setting on the robot (config/set), then re-read."""
+        from .lp_raw import encode
+
+        payload = build_set_payload(name, value, self.last)
+        client = self.coordinator.client
+        try:
+            await client.wake()
+        except Exception as err:  # noqa: BLE001 - robot may already be awake
+            _LOGGER.debug("LP SETTINGS wake failed: %s", err)
+        resp = await client.send_command("config/set", encode(payload))
+        _LOGGER.info(
+            "LP SETTINGS SET %s = %r -> %s (result %s)",
+            name, value, payload, getattr(resp, "result_code", "?"),
+        )
+        return {"name": name, "value": value, "payload": str(payload)}
 
     async def async_read(self, label: str = "", save: bool = True) -> dict[str, Any]:
         client = self.coordinator.client

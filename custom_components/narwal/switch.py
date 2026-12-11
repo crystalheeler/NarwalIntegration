@@ -136,9 +136,10 @@ async def async_setup_entry(
         for description in DOCK_TASK_SWITCHES
     )
     if getattr(coordinator, "lp_enabled", False) is True:  # fork addition
-        from .lp_entities import schedule_switches
+        from .lp_entities import schedule_switches, setting_switches
 
         async_add_entities(schedule_switches(coordinator))
+        async_add_entities(setting_switches(coordinator))
     async_add_entities(
         NarwalMapOptionSwitch(coordinator, description)
         for description in MAP_SWITCHES

@@ -205,7 +205,7 @@ async def test_room_order_number_moves_room_and_updates_name() -> None:
     number = NarwalRoomOrderNumber(coordinator, 5, "Hallway", map_id="100")
 
     assert issubclass(NarwalRoomOrderNumber, NumberEntity)
-    assert NarwalRoomOrderNumber._attr_entity_registry_enabled_default is False
+    assert NarwalRoomOrderNumber._attr_entity_registry_enabled_default is True  # fork lp7
     assert number.native_value == 2
     assert number.native_max_value == 3
     assert number.available

@@ -55,6 +55,10 @@ async def async_setup_entry(
             async_add_entities(entities)
 
     async_add_entities([NarwalPassesNumber(coordinator)])
+    if getattr(coordinator, "lp_enabled", False) is True:  # fork addition
+        from .lp_entities import setting_numbers
+
+        async_add_entities(setting_numbers(coordinator))
     async_add_room_order_entities()
     entry.async_on_unload(coordinator.async_add_listener(async_add_room_order_entities))
 
@@ -113,7 +117,7 @@ class NarwalPassesNumber(NarwalEntity, RestoreNumber):
 class NarwalRoomOrderNumber(NarwalEntity, NumberEntity):
     """One-based room position for the next native vacuum start."""
 
-    _attr_entity_registry_enabled_default = False
+    _attr_entity_registry_enabled_default = True  # fork: cleaning order is editable from HA (lp7)
     _attr_entity_category = EntityCategory.CONFIG
     _attr_icon = "mdi:sort-numeric-ascending"
     _attr_native_min_value = 1

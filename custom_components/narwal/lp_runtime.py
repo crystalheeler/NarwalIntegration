@@ -160,6 +160,56 @@ class LpRuntime:
             )
         return result
 
+    async def async_set_setting(self, name: str, value: Any) -> None:
+        """Write one app setting to the robot and confirm it by reading back."""
+        from homeassistant.exceptions import HomeAssistantError
+
+        async with self._settings_lock:
+            try:
+                await self.settings_reader.async_write(name, value)
+            except ValueError as err:
+                raise HomeAssistantError(str(err)) from err
+            await asyncio.sleep(1.5)
+            await self.settings_reader.async_read(f"set {name}", save=False)
+        self.async_changed(save=False)
+        now = self.settings_reader.decoded.get(name)
+        if name == "voice_volume":
+            ok = now == int(value)
+        elif name in ("do_not_disturb_start", "do_not_disturb_end"):
+            ok = True
+        else:
+            ok = now == value
+        if not ok:
+            raise HomeAssistantError(
+                f"The robot did not apply {name} = {value} (it reports {now})"
+            )
+
+    async def async_reset_part(self, part: str) -> None:
+        """Send consumable/reset_consumable_info for one part, then re-read the flags."""
+        from homeassistant.exceptions import HomeAssistantError
+
+        from .lp_entities import part_reset_payload
+        from .lp_raw import async_send_raw
+
+        client = self.coordinator.client
+        async with self._settings_lock:
+            result = await async_send_raw(
+                client, "consumable/reset_consumable_info", part_reset_payload(part), None
+            )
+            _LOGGER.info("LP PART RESET %s -> %s", part, result)
+            if result["result"] != 1:
+                raise HomeAssistantError(
+                    f"The robot refused the {part} reset (result {result['result']})"
+                )
+            try:
+                await client.get_consumable_info()
+            except Exception as err:  # noqa: BLE001 - flags refresh on next poll
+                _LOGGER.warning("consumable re-read after reset failed: %r", err)
+        try:
+            self.coordinator.async_update_listeners()
+        except Exception:  # noqa: BLE001
+            pass
+
     # ----------------------------------------------------------------- storage
     async def async_load(self) -> None:
         stored = await self._store.async_load()

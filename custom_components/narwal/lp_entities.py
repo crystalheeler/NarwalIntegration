@@ -16,6 +16,8 @@ from datetime import time as dt_time
 from typing import Any
 
 from homeassistant.components.button import ButtonEntity
+from homeassistant.components.number import NumberEntity, NumberMode
+from homeassistant.const import EntityCategory
 from homeassistant.components.select import SelectEntity
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.components.switch import SwitchEntity
@@ -232,4 +234,192 @@ def settings_sensors(coordinator: Any) -> list[Entity]:
 
 
 def lp_buttons(coordinator: Any) -> list[Entity]:
-    return [LpReadSettingsButton(coordinator)]
+    return [LpReadSettingsButton(coordinator), *part_reset_buttons(coordinator)]
+
+
+# ------------------------------------------------------------ app settings
+# Writable app settings (lp7). State comes from the Robot settings read;
+# changes go to the robot with config/set and are confirmed by reading back.
+
+_SETTING_SWITCHES: dict[str, tuple[str, str]] = {
+    "do_not_disturb": ("Do Not Disturb", "mdi:minus-circle-outline"),
+    "child_lock": ("Child lock", "mdi:lock-outline"),
+    "no_stairs": ("No stairs", "mdi:stairs-box"),
+    "pet_friendly_mode": ("Pet-friendly mode", "mdi:paw"),
+    "auto_empty": ("Auto-empty", "mdi:delete-empty-outline"),
+    "dust_bin_bag_disinfection": ("Dust bin/bag disinfection", "mdi:shield-sun-outline"),
+    "hot_water_mop_wash": ("Hot water mop wash", "mdi:water-thermometer-outline"),
+    "intensive_large_soiled_areas": ("Intensive large soiled areas", "mdi:texture-box"),
+    "voice_assistant": ("Navo voice assistant", "mdi:account-voice"),
+    "auto_power_off": ("Auto power-off", "mdi:power-sleep"),
+    "intensive_corner_cleaning": ("Intensive corner cleaning", "mdi:vector-square"),
+    "prioritize_carpet": ("Prioritize carpet", "mdi:rug"),
+    "carpet_focus": ("CarpetFocus", "mdi:rug"),
+}
+_SETTING_SELECTS: dict[str, tuple[str, str]] = {
+    "mop_drying_intensity": ("Mop drying", "mdi:weather-windy"),
+    "rewash_area": ("Rewash every", "mdi:texture"),
+    "rewash_strategy": ("Rewash strategy", "mdi:sync"),
+    "new_carpet_mode": ("New carpet", "mdi:rug"),
+    "dock_button_mode": ("Dock button mode", "mdi:gesture-tap-button"),
+    "auto_empty_frequency": ("Auto-empty frequency", "mdi:timer-sync-outline"),
+    "auto_empty_level": ("Auto-empty level", "mdi:volume-medium"),
+    "obstacle_avoidance": ("Obstacle avoidance", "mdi:wall-sconce-round-outline"),
+    "freo_remop_limit": ("Freo Mind re-mop limit", "mdi:repeat"),
+    "freo_coverage": ("Freo Mind coverage", "mdi:select-all"),
+    "freo_suction": ("Freo Mind suction", "mdi:fan"),
+    "freo_mop_humidity": ("Freo Mind mop humidity", "mdi:water-percent"),
+}
+
+
+class _SettingEntity(_LpEntity):
+    _attr_entity_category = EntityCategory.CONFIG
+
+    def __init__(self, coordinator: Any, name: str, label: str, icon: str) -> None:
+        super().__init__(coordinator, f"setting_{name}", label, icon)
+        self.setting = name
+
+    @property
+    def available(self) -> bool:
+        return self.setting in self.runtime.settings_reader.decoded
+
+    @property
+    def raw_value(self) -> Any:
+        return self.runtime.settings_reader.decoded.get(self.setting)
+
+
+class LpSettingSwitch(_SettingEntity, SwitchEntity):
+    @property
+    def is_on(self) -> bool | None:
+        value = self.raw_value
+        return None if value is None else value == "on"
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        await self.runtime.async_set_setting(self.setting, "on")
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        await self.runtime.async_set_setting(self.setting, "off")
+
+
+class LpSettingSelect(_SettingEntity, SelectEntity):
+    def __init__(self, coordinator: Any, name: str, label: str, icon: str) -> None:
+        from .lp_settings import options_for
+
+        super().__init__(coordinator, name, label, icon)
+        if name == "rewash_strategy":
+            self._attr_options = ["by_area", "smart_zone"]
+        else:
+            self._attr_options = options_for(name)
+
+    @property
+    def current_option(self) -> str | None:
+        value = self.raw_value
+        return value if value in self._attr_options else None
+
+    async def async_select_option(self, option: str) -> None:
+        await self.runtime.async_set_setting(self.setting, option)
+
+
+class LpVolumeNumber(_SettingEntity, NumberEntity):
+    _attr_native_min_value = 0
+    _attr_native_max_value = 100
+    _attr_native_step = 1
+    _attr_mode = NumberMode.SLIDER
+    _attr_native_unit_of_measurement = "%"
+
+    def __init__(self, coordinator: Any) -> None:
+        super().__init__(coordinator, "voice_volume", "Voice volume", "mdi:volume-high")
+
+    @property
+    def native_value(self) -> float | None:
+        value = self.raw_value
+        return float(value) if isinstance(value, (int, float)) else None
+
+    async def async_set_native_value(self, value: float) -> None:
+        await self.runtime.async_set_setting("voice_volume", int(value))
+
+
+class LpDndTime(_SettingEntity, TimeEntity):
+    def __init__(self, coordinator: Any, which: str) -> None:
+        label = "Do Not Disturb start" if which == "start" else "Do Not Disturb end"
+        super().__init__(coordinator, f"do_not_disturb_{which}", label, "mdi:clock-outline")
+
+    @property
+    def available(self) -> bool:
+        return "do_not_disturb" in self.runtime.settings_reader.decoded
+
+    @property
+    def native_value(self) -> dt_time | None:
+        flat = self.runtime.settings_reader.last or {}
+        key = "4.2" if self.setting.endswith("start") else "4.3"
+        secs = flat.get("config/get.data.2." + key)
+        try:
+            secs = int(secs)
+        except (TypeError, ValueError):
+            return None
+        return dt_time(secs // 3600 % 24, secs // 60 % 60)
+
+    async def async_set_value(self, value: dt_time) -> None:
+        await self.runtime.async_set_setting(self.setting, value.strftime("%H:%M"))
+
+
+def setting_switches(coordinator: Any) -> list[Entity]:
+    return [LpSettingSwitch(coordinator, n, *v) for n, v in _SETTING_SWITCHES.items()]
+
+
+def setting_selects(coordinator: Any) -> list[Entity]:
+    return [LpSettingSelect(coordinator, n, *v) for n, v in _SETTING_SELECTS.items()]
+
+
+def setting_numbers(coordinator: Any) -> list[Entity]:
+    return [LpVolumeNumber(coordinator)]
+
+
+def setting_times(coordinator: Any) -> list[Entity]:
+    return [LpDndTime(coordinator, "start"), LpDndTime(coordinator, "end")]
+
+
+# ------------------------------------------------------------ part resets
+# consumable/reset_consumable_info, payload mirrors get_consumable_info:
+# {1: {1: packed maintain ids, 2: packed replace ids}}. The robot only keeps
+# "needs attention" flags; the hour counters shown in the app live in
+# Narwal's cloud, so these buttons clear the robot's flag, not the app timer.
+
+PART_RESETS: dict[str, tuple[str, int, int, str]] = {
+    # key: (label, list 1=maintain / 2=replace, item id, icon)
+    "dust_box": ("Reset part: dust box", 1, 1, "mdi:delete-outline"),
+    "wash_ribs": ("Reset part: wash ribs", 1, 4, "mdi:water-sync"),
+    "universal_wheel": ("Reset part: universal wheel", 1, 6, "mdi:tire"),
+    "cliff_sensor": ("Reset part: cliff sensor", 1, 7, "mdi:eye-outline"),
+    "side_distance_sensor": ("Reset part: side distance sensor", 1, 8, "mdi:eye-outline"),
+    "dust_filter": ("Reset part: dust filter", 2, 1, "mdi:air-filter"),
+    "mop": ("Reset part: mop", 2, 2, "mdi:spray-bottle"),
+    "side_brush": ("Reset part: side brush", 2, 3, "mdi:broom"),
+    "clear_water_filter": ("Reset part: clear-water filter", 2, 4, "mdi:filter-outline"),
+    "roller_brush": ("Reset part: roller brush", 2, 5, "mdi:broom"),
+    "dust_bag": ("Reset part: dust bag", 2, 8, "mdi:sack"),
+}
+
+
+def part_reset_payload(part: str) -> dict[str, Any]:
+    _label, which, item, _icon = PART_RESETS[part]
+    return {1: {which: f"hex:{item:02x}"}}
+
+
+class LpPartResetButton(_LpEntity, ButtonEntity):
+    """Tell the robot a part was cleaned or replaced."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+
+    def __init__(self, coordinator: Any, part: str) -> None:
+        label, _w, _i, icon = PART_RESETS[part]
+        super().__init__(coordinator, f"reset_part_{part}", label, icon)
+        self.coordinator = coordinator
+        self.part = part
+
+    async def async_press(self) -> None:
+        await self.runtime.async_reset_part(self.part)
+
+
+def part_reset_buttons(coordinator: Any) -> list[Entity]:
+    return [LpPartResetButton(coordinator, p) for p in PART_RESETS]

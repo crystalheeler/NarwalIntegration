@@ -355,3 +355,114 @@ async def test_send_raw_command_blocks_wifi_topic(
             DOMAIN, "send_raw_command", {"topic": "/developer/get_robot_info"},
             blocking=True, return_response=True,
         )
+
+
+async def test_setting_entities_write_config_set(
+    hass: HomeAssistant, flow_entry: MockConfigEntry, silent_robot, tmp_path
+) -> None:
+    """Switches/selects/number send config/set and confirm by reading back."""
+    from types import SimpleNamespace
+
+    import blackboxprotobuf
+
+    from custom_components.narwal.narwal_client import NarwalCommandError
+
+    hass.config.config_dir = str(tmp_path)
+    await _setup(hass, flow_entry)
+    cfg = {"1": 100, "4": {"2": 79200, "3": 28800}, "12": 3, "29": {}, "34": 1}
+    # config/set field -> config/get field, as found on the robot
+    set_to_get = {8: "7", 11: "10", 13: "12", 34: "34", 1: "1"}
+    sent: list[bytes] = []
+
+    async def fake_send(self, topic, payload=b"", timeout=5.0):
+        if topic == "config/set":
+            sent.append(payload)
+            msg, _ = blackboxprotobuf.decode_message(payload)
+            for key, value in msg.items():
+                key = int(key)
+                if key == 5:
+                    cfg["4"] = {k: v for k, v in value.items() if not (k == "1" and v == 0)}
+                elif key == 29:
+                    for sub, body in value.items():
+                        if body.get("1") == 0:
+                            cfg["29"].pop(sub, None)
+                        else:
+                            cfg["29"][sub] = body
+                elif key in set_to_get:
+                    if value == 0:
+                        cfg.pop(set_to_get[key], None)
+                    else:
+                        cfg[set_to_get[key]] = value
+            return SimpleNamespace(result_code=1, data={"1": 1})
+        if topic == "config/get":
+            return SimpleNamespace(result_code=1, data={"1": 1, "2": cfg})
+        raise NarwalCommandError("no answer")
+
+    with patch(
+        "custom_components.narwal.coordinator.NarwalClient.send_command", new=fake_send
+    ), patch("custom_components.narwal.coordinator.NarwalClient.wake", return_value=True), patch(
+        "custom_components.narwal.lp_runtime.asyncio.sleep", return_value=None
+    ):
+        await hass.services.async_call(DOMAIN, "read_robot_settings", {}, blocking=True)
+        await hass.async_block_till_done()
+        assert hass.states.get(f"switch.{P}_child_lock").state == "off"
+        await hass.services.async_call(
+            "switch", "turn_on", {"entity_id": f"switch.{P}_child_lock"}, blocking=True
+        )
+        assert cfg["7"] == 1
+        assert hass.states.get(f"switch.{P}_child_lock").state == "on"
+        await hass.services.async_call(
+            "select", "select_option",
+            {"entity_id": f"select.{P}_mop_drying", "option": "quiet"}, blocking=True,
+        )
+        assert cfg["12"] == 1
+        await hass.services.async_call(
+            "select", "select_option",
+            {"entity_id": f"select.{P}_freo_mind_suction", "option": "strong"}, blocking=True,
+        )
+        assert cfg["29"]["4"] == {"1": 1, "2": 3}
+        await hass.services.async_call(
+            "number", "set_value",
+            {"entity_id": f"number.{P}_voice_volume", "value": 40}, blocking=True,
+        )
+        assert cfg["1"] == 40
+        await hass.services.async_call(
+            "switch", "turn_on", {"entity_id": f"switch.{P}_do_not_disturb"}, blocking=True
+        )
+        assert cfg["4"] == {"1": 1, "2": 79200, "3": 28800}
+        await hass.services.async_call(
+            "time", "set_value",
+            {"entity_id": f"time.{P}_do_not_disturb_start", "time": "21:30:00"}, blocking=True,
+        )
+        assert cfg["4"]["2"] == 77400
+
+
+async def test_part_reset_button_sends_reset(
+    hass: HomeAssistant, flow_entry: MockConfigEntry, silent_robot, tmp_path
+) -> None:
+    """A part reset button sends reset_consumable_info and re-reads the flags."""
+    from types import SimpleNamespace
+
+    from custom_components.narwal.narwal_client import NarwalCommandError
+
+    hass.config.config_dir = str(tmp_path)
+    await _setup(hass, flow_entry)
+    sent: list[tuple[str, bytes]] = []
+
+    async def fake_send(self, topic, payload=b"", timeout=5.0):
+        sent.append((topic, payload))
+        if topic == "consumable/reset_consumable_info":
+            return SimpleNamespace(result_code=1, data={"1": 1})
+        if topic == "consumable/get_consumable_info":
+            return SimpleNamespace(result_code=1, data={"1": {}})
+        raise NarwalCommandError("no answer")
+
+    with patch(
+        "custom_components.narwal.coordinator.NarwalClient.send_command", new=fake_send
+    ), patch("custom_components.narwal.coordinator.NarwalClient.wake", return_value=True):
+        await hass.services.async_call(
+            "button", "press", {"entity_id": f"button.{P}_reset_part_side_brush"}, blocking=True
+        )
+    # {1: {2: packed [3]}} = replace list, side brush
+    assert sent == [("consumable/reset_consumable_info", bytes.fromhex("0a03120103"))]
+    assert silent_robot["get_consumable_info"].await_count >= 1

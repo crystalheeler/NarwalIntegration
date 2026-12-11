@@ -14,6 +14,7 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up the schedule time entities."""
-    from .lp_entities import schedule_times
+    from .lp_entities import schedule_times, setting_times
 
     async_add_entities(schedule_times(entry.runtime_data))
+    async_add_entities(setting_times(entry.runtime_data))

@@ -21,6 +21,8 @@ All credit for the integration goes to the upstream project.
 | Built-in schedules, cleaning history and Vacuum dashboard | See below | no |
 | Read robot settings button (1.0.12-lp4) | See below | not yet |
 | Robot settings sensor with decoded app settings (1.0.12-lp5) | See below | not yet |
+| `narwal.send_raw_command` debug action (1.0.12-lp6) | Send one topic with a `{field: value}` or hex payload, get the decoded answer; `developer/get_robot_info` blocked | no |
+| Editable robot settings, part reset buttons, room order on by default (1.0.12-lp7) | See below | not yet |
 
 ## Built-in schedules, history and Vacuum dashboard (1.0.12-lp2)
 
@@ -125,3 +127,42 @@ git checkout -b local-patches-new vX.Y.Z
 git cherry-pick <the local commits>
 # bump manifest version to X.Y.Z-lp1, test, then replace local-patches and tag
 ```
+
+## Editable settings and part resets (1.0.12-lp7)
+
+The settings from the Robot settings sensor are now switches, selects, a
+volume slider and DND times (Configuration section of the device). A change
+is sent with `config/set`, then `config/get` is read back; if the robot did
+not take it, the action fails with an error. The robot's own answer code is
+not trusted (it is sometimes wrong). Map found on firmware v01.02.16.01:
+
+| Setting | config/set payload | Shows in config/get |
+|---|---|---|
+| voice volume | {1: 0-100} | 1 |
+| do not disturb | {5: {1: on, 2: start s, 3: end s}} | 4 |
+| child lock | {8: 1/0} | 7 |
+| no stairs | {11: 1/0} | 10 (and 44.1.2) |
+| mop drying | {13: 1 quiet, 2 strong, 3 smart} | 12 |
+| rewash area | {14: 1/2/3} | 13 and 18.2 |
+| new carpet | {17: v} | 15 and 17 |
+| rewash strategy | {18: {1: v}} | 18.1 |
+| Freo Mind items | {29: {sub: {1: 1, 2: v}}}; {29: {sub: {1: 0}}} = smart | 29.sub |
+| prioritize carpet | {45: 2 on / 1 off} | 46 |
+| CarpetFocus | {46: 2 on / 1 off} | 47 |
+| dock button, pet-friendly, auto-empty (on, frequency, level), disinfection, hot water, large soiled, obstacle, Navo, auto power-off, corners | same field number as config/get | same |
+
+Not writable yet: language and voice (male/female).
+
+Part resets: one button per part sends `consumable/reset_consumable_info`
+with `{1: {1: [maintain id]}}` or `{1: {2: [replace id]}}` (the same shape
+`get_consumable_info` answers with), then re-reads the attention flags. The
+robot only stores those flags; the hours shown in the Narwal app are kept in
+Narwal's cloud, so the app timer does not reset from here.
+
+Cleaning order: the robot stores no order (`clean/update_clean_order` only
+answers during a task). The upstream per-room "order" numbers are enabled by
+default in the fork; HA sends rooms in that order.
+
+Room rename (`map/operation`) is not decoded yet; every payload tried was
+refused (result 2).
+
