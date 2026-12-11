@@ -483,6 +483,14 @@ class NarwalVacuum(NarwalEntity, RestoreEntity, StateVacuumEntity):
             "task_status": _task_status(state),
             "status_summary": _status_summary(state),
         }
+        # local patch: raw dock evidence for dashboards
+        attributes["on_dock"] = state.dock_field47 in (1, 3) or (
+            state.dock_field47 == 0 and state.dock_field11 >= 2)
+        attributes["dock_field11"] = state.dock_field11
+        attributes["dock_field47"] = state.dock_field47
+        attributes["task_sub_state"] = getattr(state, "task_sub_state", 0)
+        attributes["station_activity"] = state.station_activity
+        attributes["dock_activity"] = state.dock_activity
         active_cleaning_metrics = _has_active_cleaning_metrics(state)
         if active_cleaning_metrics and state.task_progress_percent is not None:
             attributes["progress"] = state.task_progress_percent
