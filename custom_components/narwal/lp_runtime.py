@@ -21,7 +21,11 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
+from homeassistant.const import (
+    EVENT_HOMEASSISTANT_STARTED,
+    STATE_UNAVAILABLE,
+    STATE_UNKNOWN,
+)
 from homeassistant.core import Event, HomeAssistant, ServiceCall, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
@@ -107,6 +111,7 @@ class LpRuntime:
         self._unsubs: list[Any] = []
         self._last_fired: dict[int, str] = {}
         self._pending_end: Any = None
+        self._migrate_enabled = False
 
     # ----------------------------------------------------------------- storage
     async def async_load(self) -> None:
@@ -143,10 +148,8 @@ class LpRuntime:
                 if value is not None:
                     sched[key] = value
                     copied.append(entity_id)
-            enabled = _usable(states.get(f"automation.narwal_schedule_{n}"))
-            if enabled is not None:
-                sched["enabled"] = enabled == "on"
-                copied.append(f"automation.narwal_schedule_{n}")
+            # Automations load after integrations at HA start, so their on/off
+            # state is copied once HA has started (_async_migrate_enabled).
         for n in range(1, HISTORY_COUNT + 1):
             value = _usable(states.get(f"input_text.narwal_history_{n}"))
             if value is not None:
@@ -156,6 +159,7 @@ class LpRuntime:
             value = _usable(states.get(f"input_text.narwal_run_{key}"))
             if value is not None:
                 self.data["run"][key] = value
+        self._migrate_enabled = bool(copied)
         if copied:
             _LOGGER.info(
                 "Narwal fork: copied schedules/history from %d old helpers: %s",
@@ -479,12 +483,36 @@ class LpRuntime:
                 self._async_area_changed,
             )
         )
+        if self._migrate_enabled:
+            if hass.is_running:
+                self._async_migrate_enabled(None)
+            else:
+                self._unsubs.append(
+                    hass.bus.async_listen_once(
+                        EVENT_HOMEASSISTANT_STARTED, self._async_migrate_enabled
+                    )
+                )
         from .lp_dashboard import async_setup_dashboard
 
         try:
             await async_setup_dashboard(self)
         except Exception:  # noqa: BLE001 - never block the integration on the dashboard
             _LOGGER.exception("Narwal fork: dashboard setup failed")
+
+    @callback
+    def _async_migrate_enabled(self, _event: Any) -> None:
+        """Copy the old schedule automations' on/off state, once."""
+        self._migrate_enabled = False
+        for n in range(1, SCHEDULE_COUNT + 1):
+            enabled = _usable(self.hass.states.get(f"automation.narwal_schedule_{n}"))
+            if enabled is not None:
+                self.data["schedules"][n - 1]["enabled"] = enabled == "on"
+                _LOGGER.info(
+                    "Narwal fork: schedule %d %s, copied from automation.narwal_schedule_%d;"
+                    " turn that automation off so the schedule does not run twice",
+                    n, enabled, n,
+                )
+        self.async_changed()
 
     async def async_stop(self) -> None:
         for unsub in self._unsubs:
