@@ -143,3 +143,25 @@ rebuild_dashboard:
         entity:
           integration: narwal
           domain: vacuum
+
+read_robot_settings:
+  name: Read robot settings
+  description: >-
+    Asks the robot for its settings blocks (read only), saves them to
+    /config/narwal_settings/, and shows a notification listing every value
+    that changed since the previous read. Press before and after changing a
+    setting in the Narwal app.
+  fields:
+    entity_id:
+      name: Vacuum
+      description: Which robot, when you have more than one.
+      selector:
+        entity:
+          integration: narwal
+          domain: vacuum
+    label:
+      name: Label
+      description: Optional note saved with the read, e.g. "after carpet avoid".
+      example: after carpet avoid
+      selector:
+        text:

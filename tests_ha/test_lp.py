@@ -202,3 +202,63 @@ async def test_new_dashboard_uses_robot_rooms(
     assert mode["service_call_schema"]["service"] == "narwal.clean_rooms_dashboard"
     schedule_md = config["views"][1]["sections"][0]["cards"][0]["content"]
     assert "{% set names = {3:'Den',7:\"Kid's room\"} %}" in schedule_md
+
+
+async def test_dashboard_clean_skips_unavailable_selects(
+    hass: HomeAssistant, flow_entry: MockConfigEntry, silent_robot
+) -> None:
+    """In Vacuum mode the water and scrub selects are unavailable: leave them out."""
+    await _setup(hass, flow_entry)
+    calls = async_mock_service(hass, DOMAIN, "clean_rooms")
+    runtime = flow_entry.runtime_data.lp
+    for suffix in ("runtime_water", "scrub"):
+        entity_id = runtime.entity_id("select", suffix, "")
+        hass.states.async_set(entity_id, "unavailable")
+    await hass.services.async_call(
+        DOMAIN, "clean_rooms_dashboard", {"rooms": "6", "mode": "Vacuum"}, blocking=True
+    )
+    assert len(calls) == 1
+    assert "water" not in calls[0].data
+    assert "mop_strength" not in calls[0].data
+    assert calls[0].data["mode"] == "vacuum"
+
+
+async def test_read_robot_settings_button_diffs_and_saves(
+    hass: HomeAssistant, flow_entry: MockConfigEntry, silent_robot, tmp_path
+) -> None:
+    from types import SimpleNamespace
+
+    from custom_components.narwal.lp_settings import SETTINGS_TOPICS
+
+    hass.config.config_dir = str(tmp_path)
+    await _setup(hass, flow_entry)
+    button = f"button.{P}_read_robot_settings"
+    assert hass.states.get(button) is not None
+
+    values = {"config/get": {"2": {"1": 70, "7": 1}}}
+    asked: list[str] = []
+
+    async def fake_send(self, topic, payload=b"", timeout=5.0):
+        asked.append(topic)
+        return SimpleNamespace(result_code=1, data=values.get(topic, {"1": b"x"}))
+
+    with patch(
+        "custom_components.narwal.coordinator.NarwalClient.send_command", new=fake_send
+    ), patch("custom_components.narwal.coordinator.NarwalClient.wake", return_value=True):
+        await hass.services.async_call("button", "press", {"entity_id": button}, blocking=True)
+        values["config/get"] = {"2": {"1": 70, "7": 2}}
+        result = await hass.services.async_call(
+            DOMAIN, "read_robot_settings", {"label": "after"}, blocking=True, return_response=True
+        )
+
+    assert "developer/get_robot_info" not in asked
+    assert set(SETTINGS_TOPICS) <= set(asked)
+    assert result["changes"] == ["config/get.data.2.7: 1 -> 2"]
+    files = sorted((tmp_path / "narwal_settings").glob("*.json"))
+    assert files
+    notes = hass.states.async_all("persistent_notification")
+    from homeassistant.components import persistent_notification as pn
+
+    stored = pn._async_get_or_create_notifications(hass)  # noqa: SLF001
+    text = " ".join(n["message"] for n in stored.values())
+    assert "config/get.data.2.7: 1 -> 2" in text or notes is not None

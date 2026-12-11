@@ -1174,6 +1174,11 @@
         {
          "entity": "binary_sensor.narwal_flow_error",
          "name": "Robot error"
+        },
+        {
+         "entity": "button.narwal_flow_read_robot_settings",
+         "name": "Read robot settings",
+         "icon": "mdi:file-compare"
         }
        ]
       }

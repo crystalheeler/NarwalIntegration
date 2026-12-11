@@ -51,6 +51,7 @@ ROOMS_PATTERN = r"^(all|[0-9]+( *, *[0-9]+)*)$"
 SNAPSHOT_DELAY = 20
 SERVICE_CLEAN_ROOMS_DASHBOARD = "clean_rooms_dashboard"
 SERVICE_REBUILD_DASHBOARD = "rebuild_dashboard"
+SERVICE_READ_ROBOT_SETTINGS = "read_robot_settings"
 RUN_KEYS = ("rooms", "start", "status", "mode", "area")
 # Fallback names, used only when the robot has not sent its map yet.
 FALLBACK_ROOM_COUNT = 11
@@ -112,6 +113,39 @@ class LpRuntime:
         self._last_fired: dict[int, str] = {}
         self._pending_end: Any = None
         self._migrate_enabled = False
+        from .lp_settings import SettingsReader
+
+        self.settings_reader = SettingsReader(hass, coordinator)
+
+    # ---------------------------------------------------------------- settings
+    async def async_read_settings(self, label: str = "") -> dict[str, Any]:
+        """Read the robot's settings blocks and notify what changed."""
+        result = await self.settings_reader.async_read(label)
+        changes = result["changes"]
+        if self.settings_reader.last is not None and result["values"]:
+            first = len(changes) == 0 and not getattr(self, "_settings_read_once", False)
+            if first:
+                body = (
+                    f"First read saved ({result['values']} values). Change one setting "
+                    "in the app, then press Read robot settings again."
+                )
+            elif changes:
+                body = "Changed since the last read:\n" + "\n".join(
+                    f"- {c}" for c in changes[:40]
+                )
+            else:
+                body = "No change since the last read."
+            self._settings_read_once = True
+            from homeassistant.components import persistent_notification
+
+            persistent_notification.async_create(
+                self.hass,
+                body + f"\n\nSaved to /config/narwal_settings/{result['time']}.json",
+                title=f"Narwal settings read {result['time']}"
+                + (f" ({label})" if label else ""),
+                notification_id=f"{DOMAIN}_lp_settings",
+            )
+        return result
 
     # ----------------------------------------------------------------- storage
     async def async_load(self) -> None:
@@ -189,8 +223,15 @@ class LpRuntime:
         return self.entity_id("vacuum", "", "vacuum.narwal_flow_vacuum")
 
     def _state(self, domain: str, suffix: str, default: str) -> str:
+        """Entity state, or "" when missing, unknown or unavailable.
+
+        The Clean page's water and scrub selects go unavailable in Vacuum mode;
+        an empty value is then left out of the clean_rooms call.
+        """
         state = self.hass.states.get(self.entity_id(domain, suffix, default))
-        return state.state if state else ""
+        if state is None or state.state in (STATE_UNKNOWN, STATE_UNAVAILABLE):
+            return ""
+        return state.state
 
     # ------------------------------------------------------------------- rooms
     def room_names(self) -> dict[int, str]:
@@ -567,3 +608,16 @@ def async_register_lp_services(hass: HomeAssistant) -> None:
 
     hass.services.async_register(DOMAIN, SERVICE_CLEAN_ROOMS_DASHBOARD, clean_rooms_dashboard)
     hass.services.async_register(DOMAIN, SERVICE_REBUILD_DASHBOARD, rebuild_dashboard)
+
+    async def read_robot_settings(call: ServiceCall) -> dict[str, Any]:
+        runtime = _runtime_for_call(hass, call)
+        return await runtime.async_read_settings(call.data.get("label", ""))
+
+    from homeassistant.core import SupportsResponse
+
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_READ_ROBOT_SETTINGS,
+        read_robot_settings,
+        supports_response=SupportsResponse.OPTIONAL,
+    )

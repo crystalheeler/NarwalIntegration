@@ -15,6 +15,7 @@ from __future__ import annotations
 from datetime import time as dt_time
 from typing import Any
 
+from homeassistant.components.button import ButtonEntity
 from homeassistant.components.select import SelectEntity
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.components.switch import SwitchEntity
@@ -186,3 +187,19 @@ def schedule_texts(coordinator: Any) -> list[Entity]:
 
 def history_sensors(coordinator: Any) -> list[Entity]:
     return [LpHistorySensor(coordinator, n) for n in range(1, HISTORY_COUNT + 1)]
+
+
+class LpReadSettingsButton(_LpEntity, ButtonEntity):
+    """Ask the robot for its settings, save them and show what changed."""
+
+    def __init__(self, coordinator: Any) -> None:
+        super().__init__(
+            coordinator, "read_settings", "Read robot settings", "mdi:file-compare"
+        )
+
+    async def async_press(self) -> None:
+        await self.runtime.async_read_settings()
+
+
+def lp_buttons(coordinator: Any) -> list[Entity]:
+    return [LpReadSettingsButton(coordinator)]
