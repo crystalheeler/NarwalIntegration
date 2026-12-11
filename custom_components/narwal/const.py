@@ -119,7 +119,7 @@ MAP_OPTION_DEFAULTS: dict[str, bool] = {
 CONF_MAP_ROTATION = "map_rotation"
 CONF_MAP_ZOOM = "map_zoom"
 
-MAP_ROTATION_DEFAULT = 0  # degrees clockwise; renderer accepts 0/90/180/270
+MAP_ROTATION_DEFAULT = 90  # degrees clockwise; renderer accepts 0/90/180/270
 MAP_ZOOM_DEFAULT = 1.0  # renderer clamps to 1.0–2.0
 
 CONF_DOCK_LIGHT_SUPPORTED = "dock_light_supported"
