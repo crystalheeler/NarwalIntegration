@@ -16,8 +16,9 @@ copied once from the old helpers (input_text.narwal_* etc.) when they exist.
 
 from __future__ import annotations
 
+import asyncio
 import logging
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -33,6 +34,7 @@ from homeassistant.helpers.event import (
     async_call_later,
     async_track_state_change_event,
     async_track_time_change,
+    async_track_time_interval,
 )
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
@@ -52,6 +54,7 @@ SNAPSHOT_DELAY = 20
 SERVICE_CLEAN_ROOMS_DASHBOARD = "clean_rooms_dashboard"
 SERVICE_REBUILD_DASHBOARD = "rebuild_dashboard"
 SERVICE_READ_ROBOT_SETTINGS = "read_robot_settings"
+SETTINGS_INTERVAL = timedelta(minutes=30)
 RUN_KEYS = ("rooms", "start", "status", "mode", "area")
 # Fallback names, used only when the robot has not sent its map yet.
 FALLBACK_ROOM_COUNT = 11
@@ -116,13 +119,20 @@ class LpRuntime:
         from .lp_settings import SettingsReader
 
         self.settings_reader = SettingsReader(hass, coordinator)
+        self._settings_lock = asyncio.Lock()
 
     # ---------------------------------------------------------------- settings
-    async def async_read_settings(self, label: str = "") -> dict[str, Any]:
+    async def async_read_settings(
+        self, label: str = "", manual: bool = True
+    ) -> dict[str, Any]:
         """Read the robot's settings blocks and notify what changed."""
-        result = await self.settings_reader.async_read(label)
+        if self._settings_lock.locked() and not manual:
+            return {}
+        async with self._settings_lock:
+            result = await self.settings_reader.async_read(label, save=manual)
+        self.async_changed(save=False)
         changes = result["changes"]
-        if self.settings_reader.last is not None and result["values"]:
+        if manual and self.settings_reader.last is not None and result["values"]:
             first = len(changes) == 0 and not getattr(self, "_settings_read_once", False)
             if first:
                 body = (
@@ -135,6 +145,8 @@ class LpRuntime:
                 )
             else:
                 body = "No change since the last read."
+            if result.get("failed"):
+                body += "\n\nNo answer this time from: " + ", ".join(result["failed"])
             self._settings_read_once = True
             from homeassistant.components import persistent_notification
 
@@ -204,9 +216,10 @@ class LpRuntime:
             _LOGGER.debug("Narwal fork: no old helpers to migrate")
 
     @callback
-    def async_changed(self) -> None:
+    def async_changed(self, save: bool = True) -> None:
         """Persist and tell the entities."""
-        self._store.async_delay_save(lambda: self.data, 1)
+        if save:
+            self._store.async_delay_save(lambda: self.data, 1)
         async_dispatcher_send(self.hass, signal_update(self.entry.entry_id))
 
     # ---------------------------------------------------------------- entities
@@ -533,12 +546,29 @@ class LpRuntime:
                         EVENT_HOMEASSISTANT_STARTED, self._async_migrate_enabled
                     )
                 )
+        # Robot settings sensor: first read 2 min after start, then every 30 min.
+        self._unsubs.append(async_call_later(hass, 120, self._async_periodic_settings))
+        self._unsubs.append(
+            async_track_time_interval(
+                hass, self._async_periodic_settings, SETTINGS_INTERVAL
+            )
+        )
         from .lp_dashboard import async_setup_dashboard
 
         try:
             await async_setup_dashboard(self)
         except Exception:  # noqa: BLE001 - never block the integration on the dashboard
             _LOGGER.exception("Narwal fork: dashboard setup failed")
+
+    async def _async_periodic_settings(self, _now: Any) -> None:
+        """Refresh the Robot settings sensor while the robot is docked."""
+        state = self.hass.states.get(self.vacuum_entity_id)
+        if state is None or state.state not in ("docked", "idle"):
+            return
+        try:
+            await self.async_read_settings("periodic", manual=False)
+        except Exception:  # noqa: BLE001 - a missed refresh is harmless
+            _LOGGER.debug("Narwal fork: periodic settings read failed", exc_info=True)
 
     @callback
     def _async_migrate_enabled(self, _event: Any) -> None:

@@ -20,6 +20,7 @@ All credit for the integration goes to the upstream project.
 | Show the cleaning trail only during a task | Trail hidden on the live map after a run (3 min grace) | [#208](https://github.com/sjmotew/NarwalIntegration/pull/208) (as an opt-in switch) |
 | Built-in schedules, cleaning history and Vacuum dashboard | See below | no |
 | Read robot settings button (1.0.12-lp4) | See below | not yet |
+| Robot settings sensor with decoded app settings (1.0.12-lp5) | See below | not yet |
 
 ## Built-in schedules, history and Vacuum dashboard (1.0.12-lp2)
 
@@ -67,6 +68,54 @@ previous read. Press it, change one setting in the app, press it again.
 
 Also in lp4: dashboard cleans no longer fail when the water or scrub select is unavailable
 (Vacuum mode); unavailable selects are left out of the `narwal.clean_rooms` call.
+
+## Robot settings sensor (1.0.12-lp5)
+
+`sensor.<robot>_robot_settings` decodes the `config/get` and voice answers into named
+attributes (state = how many are known, plus `last_read`). It is refreshed 2 minutes after
+start and every 30 minutes while the robot is docked or idle, and by the button. The Settings
+page of the dashboard shows them as a table. The map was worked out on firmware
+v01.02.16.01 by changing one app setting at a time and reading before and after
+(`config/get` field 2.N):
+
+| Attribute | Field | Values |
+|---|---|---|
+| voice_volume | 1 | 0-100 |
+| do_not_disturb (+ _start, _end) | 4.1 (4.2, 4.3 seconds after midnight) | 1 on / absent off |
+| child_lock | 7 | 1 on / absent off |
+| no_stairs | 10 (also 44.1.2) | 1 on / absent off |
+| mop_drying_intensity | 12 | 1 quiet, 2 strong, 3 smart |
+| rewash_area | 13 (also 18.2) | 1 = 323 ft², 2 = 215 ft², 3 = 161 ft² |
+| new_carpet_mode | 15 (also 17; 8 = carpet gets cleaned) | 1 cross, 2 clean, 3 vacuum and mop, 4 avoid |
+| rewash_strategy | 18.1 | 1 by area, 2 smart zone |
+| dock_button_mode | 21 | 2 vacuum, 3 mop, 4 vacuum and mop, 5 vacuum then mop |
+| pet_friendly_mode | 22 | 1 on / absent off |
+| auto_empty | 27 | 1 on / absent off ("Close") |
+| auto_empty_frequency | 28 | 1 smart / absent frequent |
+| freo_remop_limit, _coverage, _suction, _mop_humidity | 29.1, 29.2, 29.4, 29.5 = {1: 1, 2: value} | absent = smart; coverage 2 intensive, suction 3 strong, humidity 3 high |
+| auto_empty_level | 30 | 1 quiet / absent strong |
+| dust_bin_bag_disinfection | 31 | 1 on / absent off |
+| hot_water_mop_wash | 32 | 1 on / absent off |
+| intensive_large_soiled_areas | 33 | 1 on / absent off |
+| obstacle_avoidance | 34 | 1 smart, 2 safety |
+| voice_assistant (Navo) | 36 | 1 on / absent off |
+| auto_power_off | 37 | 1 on / absent off |
+| intensive_corner_cleaning | 41 | 1 on, 3 off |
+| prioritize_carpet | 46 | 2 on, 1 off |
+| carpet_focus | 47 | 2 on, 1 off |
+| time_zone | 3.1 | IANA name (3.3 and 3.4 hold the country and city; not exposed) |
+| robot_language, voice, voice_package | voice info 2.1, 2.4, 2.2 | `en`, `de`, ...; CXX_0001 male, CXX_0000 female |
+
+Area unit is app-only (nothing changes on the robot). Cleaning order and room names live in
+the map, not in `config/get`.
+
+Also in lp5: the reader no longer asks `schedule/clean_schedule/get`,
+`clean/current_clean_task/get` and `map/get_all_reduced_maps`. They never answer on this
+firmware, and because answers carry no topic and are matched to requests in order, each
+unanswered one held a place for 15 s and swallowed the answer to the next command, so reads
+made back to back failed completely. A topic that does not answer now keeps its last answer
+instead of showing every value as removed, and the timed reads only save a file when
+something changed.
 
 ## Syncing with a new upstream release
 

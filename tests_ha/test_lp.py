@@ -253,7 +253,9 @@ async def test_read_robot_settings_button_diffs_and_saves(
 
     assert "developer/get_robot_info" not in asked
     assert set(SETTINGS_TOPICS) <= set(asked)
-    assert result["changes"] == ["config/get.data.2.7: 1 -> 2"]
+    assert result["changes"] == ["child_lock (config/get.data.2.7: 1 -> 2)"]
+    assert result["settings"]["voice_volume"] == 70
+    assert result["settings"]["child_lock"] == "unknown (2)"
     files = sorted((tmp_path / "narwal_settings").glob("*.json"))
     assert files
     notes = hass.states.async_all("persistent_notification")
@@ -262,3 +264,69 @@ async def test_read_robot_settings_button_diffs_and_saves(
     stored = pn._async_get_or_create_notifications(hass)  # noqa: SLF001
     text = " ".join(n["message"] for n in stored.values())
     assert "config/get.data.2.7: 1 -> 2" in text or notes is not None
+    sensor = hass.states.get(f"sensor.{P}_robot_settings")
+    assert sensor is not None
+    assert sensor.attributes["voice_volume"] == 70
+
+
+async def test_read_robot_settings_keeps_last_answer_of_silent_topic(
+    hass: HomeAssistant, flow_entry: MockConfigEntry, silent_robot, tmp_path
+) -> None:
+    from types import SimpleNamespace
+
+    from custom_components.narwal.narwal_client import NarwalCommandError
+
+    hass.config.config_dir = str(tmp_path)
+    await _setup(hass, flow_entry)
+    silent = {"on": False}
+
+    async def fake_send(self, topic, payload=b"", timeout=5.0):
+        if silent["on"] and topic == "config/get":
+            raise NarwalCommandError("No response")
+        return SimpleNamespace(result_code=1, data={"2": {"1": 100, "34": 2}})
+
+    with patch(
+        "custom_components.narwal.coordinator.NarwalClient.send_command", new=fake_send
+    ), patch("custom_components.narwal.coordinator.NarwalClient.wake", return_value=True):
+        await hass.services.async_call(
+            DOMAIN, "read_robot_settings", {}, blocking=True, return_response=True
+        )
+        silent["on"] = True
+        result = await hass.services.async_call(
+            DOMAIN, "read_robot_settings", {}, blocking=True, return_response=True
+        )
+
+    assert result["changes"] == []
+    assert result["failed"] == ["config/get"]
+    assert result["settings"]["obstacle_avoidance"] == "safety"
+
+
+def test_decode_settings_names_values() -> None:
+    from custom_components.narwal.lp_settings import decode, flatten
+
+    flat = flatten({
+        "config/get": {"result": 1, "data": {"2": {
+            "1": 100, "4": {"1": 1, "2": 79200, "3": 28800}, "10": 1, "12": 3,
+            "13": 2, "21": 5, "29": {"4": {"1": 1, "2": 3}}, "41": 3, "47": 2,
+        }}},
+        "config/language/get_current_voice_info": {"result": 1, "data": {"2": {
+            "1": "en", "2": "v03.01.04.00", "4": "CXX_0001"}}},
+    })
+    out = decode(flat)
+    assert out["voice_volume"] == 100
+    assert out["do_not_disturb"] == "on"
+    assert out["do_not_disturb_start"] == "22:00"
+    assert out["do_not_disturb_end"] == "08:00"
+    assert out["no_stairs"] == "on"
+    assert out["mop_drying_intensity"] == "smart"
+    assert out["rewash_area"] == "215 ft²"
+    assert out["dock_button_mode"] == "vacuum_then_mop"
+    assert out["freo_suction"] == "strong"
+    assert out["freo_mop_humidity"] == "smart"
+    assert out["auto_empty_level"] == "strong"
+    assert out["auto_empty"] == "off"
+    assert out["intensive_corner_cleaning"] == "off"
+    assert out["carpet_focus"] == "on"
+    assert out["robot_language"] == "en"
+    assert out["voice"] == "male"
+    assert decode({}) == {}

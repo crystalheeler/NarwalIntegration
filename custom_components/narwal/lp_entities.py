@@ -201,5 +201,35 @@ class LpReadSettingsButton(_LpEntity, ButtonEntity):
         await self.runtime.async_read_settings()
 
 
+class LpRobotSettingsSensor(_LpEntity, SensorEntity):
+    """The robot's app settings, decoded (see lp_settings.SETTINGS_MAP).
+
+    State: number of settings known; attributes: one per setting plus the
+    time of the last read. Refreshed every 30 min while docked and by the
+    Read robot settings button.
+    """
+
+    def __init__(self, coordinator: Any) -> None:
+        super().__init__(coordinator, "robot_settings", "Robot settings", "mdi:cog-outline")
+
+    @property
+    def native_value(self) -> int | None:
+        decoded = self.runtime.settings_reader.decoded
+        return len(decoded) if decoded else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        reader = self.runtime.settings_reader
+        attrs: dict[str, Any] = dict(reader.decoded)
+        attrs["last_read"] = reader.last_time
+        if reader.failed:
+            attrs["last_read_no_answer"] = list(reader.failed)
+        return attrs
+
+
+def settings_sensors(coordinator: Any) -> list[Entity]:
+    return [LpRobotSettingsSensor(coordinator)]
+
+
 def lp_buttons(coordinator: Any) -> list[Entity]:
     return [LpReadSettingsButton(coordinator)]
