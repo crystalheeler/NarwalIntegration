@@ -183,6 +183,92 @@
       },
       "room_passes": {
         "name": "{room_name} passes"
+      },
+      "lp_mop_drying_intensity": {
+        "state": {
+          "quiet": "Quiet",
+          "strong": "Strong",
+          "smart": "Smart"
+        }
+      },
+      "lp_rewash_area": {
+        "state": {
+          "large": "323 ft²",
+          "medium": "215 ft²",
+          "small": "161 ft²"
+        }
+      },
+      "lp_rewash_strategy": {
+        "state": {
+          "by_area": "By area",
+          "smart_zone": "Smart zone"
+        }
+      },
+      "lp_new_carpet_mode": {
+        "state": {
+          "cross": "Cross",
+          "clean": "Clean",
+          "vacuum_and_mop": "Vacuum and mop",
+          "avoid": "Avoid"
+        }
+      },
+      "lp_dock_button_mode": {
+        "state": {
+          "vacuum": "Vacuum",
+          "mop": "Mop",
+          "vacuum_and_mop": "Vacuum and mop",
+          "vacuum_then_mop": "Vacuum then mop"
+        }
+      },
+      "lp_auto_empty_frequency": {
+        "state": {
+          "smart": "Smart",
+          "frequent": "Frequent"
+        }
+      },
+      "lp_auto_empty_level": {
+        "state": {
+          "quiet": "Quiet",
+          "strong": "Strong"
+        }
+      },
+      "lp_obstacle_avoidance": {
+        "state": {
+          "smart": "Smart",
+          "safety": "Safety"
+        }
+      },
+      "lp_freo_remop_limit": {
+        "state": {
+          "smart": "Smart",
+          "1": "1",
+          "2": "2",
+          "3": "3"
+        }
+      },
+      "lp_freo_coverage": {
+        "state": {
+          "smart": "Smart",
+          "standard": "Standard",
+          "intensive": "Intensive"
+        }
+      },
+      "lp_freo_suction": {
+        "state": {
+          "smart": "Smart",
+          "quiet": "Quiet",
+          "standard": "Standard",
+          "strong": "Strong",
+          "super_powerful": "Super powerful"
+        }
+      },
+      "lp_freo_mop_humidity": {
+        "state": {
+          "smart": "Smart",
+          "low": "Low",
+          "standard": "Standard",
+          "high": "High"
+        }
       }
     },
     "number": {

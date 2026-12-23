@@ -47,7 +47,7 @@ _VOICE = "config/language/get_current_voice_info.data.2."
 _ON_OFF = {1: "on"}
 _DOCK_MODES = {2: "vacuum", 3: "mop", 4: "vacuum_and_mop", 5: "vacuum_then_mop"}
 _CARPET_MODES = {1: "cross", 2: "clean", 3: "vacuum_and_mop", 4: "avoid"}
-_REWASH_AREA = {1: "323 ft²", 2: "215 ft²", 3: "161 ft²"}
+_REWASH_AREA = {1: "large", 2: "medium", 3: "small"}  # 323 / 215 / 161 ft²
 # Freo Mind custom values. Confirmed: re-mop 2/3, coverage 2 intensive, suction
 # 3 strong, humidity 3 high; the rest follow the integration's suction/water scales.
 _FREO_REMOP = {1: "1", 2: "2", 3: "3"}

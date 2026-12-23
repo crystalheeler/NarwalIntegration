@@ -13,7 +13,38 @@ from typing import Any
 
 from .lp_settings import _jsonable
 
-BLOCKED_TOPICS = frozenset({"developer/get_robot_info"})  # Wi-Fi password in clear text
+# Answers carrying the Wi-Fi password in clear text. They are only ever
+# returned redacted (lp8): numbers kept, every text or bytes value replaced.
+BLOCKED_TOPICS = frozenset({"developer/get_robot_info"})
+
+# A redacted text value is shown only when it is exactly one of these label
+# words (case-insensitive), so the battery block can be found by its labels.
+_SAFE_LABELS = frozenset(
+    {
+        "battery", "bat", "battery_info", "batteryinfo", "level", "real_level",
+        "reallevel", "health", "soh", "cycle", "cycles", "charge_cycles",
+        "chargecycles", "current", "voltage", "temperature", "temp",
+        "network", "wifi", "firmware", "device", "product",
+    }
+)
+
+
+def redact(value: Any) -> Any:
+    """Keep the shape and the numbers; hide every text and bytes value."""
+    if isinstance(value, dict):
+        return {key: redact(sub) for key, sub in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [redact(sub) for sub in value]
+    if isinstance(value, (bytes, bytearray)):
+        try:
+            value = bytes(value).decode("utf-8")
+        except UnicodeDecodeError:
+            return f"<{len(value)} bytes>"
+    if isinstance(value, str):
+        if value.strip().lower() in _SAFE_LABELS:
+            return f"label:{value.strip().lower()}"
+        return f"<text {len(value)}>"
+    return value
 
 
 def _varint(value: int) -> bytes:
@@ -64,17 +95,18 @@ async def async_send_raw(
     timeout: float = 5.0,
 ) -> dict[str, Any]:
     topic = topic.strip().strip("/")
-    if topic in BLOCKED_TOPICS:
-        raise ValueError(f"{topic} is blocked (it returns the Wi-Fi password)")
     raw = bytes.fromhex(payload_hex) if payload_hex else encode(payload or {})
     try:
         await client.wake()
     except Exception:  # noqa: BLE001 - robot may already be awake
         pass
     resp = await client.send_command(topic, raw, timeout=timeout)
+    data = resp.data
+    if topic in BLOCKED_TOPICS:
+        data = redact(data)
     return {
         "topic": topic,
         "sent_hex": raw.hex(),
         "result": int(getattr(resp, "result_code", -1)),
-        "data": _jsonable(resp.data),
+        "data": _jsonable(data),
     }

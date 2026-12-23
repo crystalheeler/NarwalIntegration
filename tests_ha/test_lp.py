@@ -321,7 +321,7 @@ def test_decode_settings_names_values() -> None:
     assert out["do_not_disturb_end"] == "08:00"
     assert out["no_stairs"] == "on"
     assert out["mop_drying_intensity"] == "smart"
-    assert out["rewash_area"] == "215 ft²"
+    assert out["rewash_area"] == "medium"
     assert out["dock_button_mode"] == "vacuum_then_mop"
     assert out["freo_suction"] == "strong"
     assert out["freo_mop_humidity"] == "smart"
@@ -346,15 +346,30 @@ def test_raw_encode_round_trip() -> None:
     assert encode({"1": -1}) == bytes.fromhex("08ffffffffffffffffff01")
 
 
-async def test_send_raw_command_blocks_wifi_topic(
+async def test_send_raw_command_redacts_wifi_topic(
     hass: HomeAssistant, flow_entry: MockConfigEntry, silent_robot
 ) -> None:
+    """developer/get_robot_info comes back with numbers only (Wi-Fi PSK hidden)."""
+    from types import SimpleNamespace
+
     await _setup(hass, flow_entry)
-    with pytest.raises(ValueError):
-        await hass.services.async_call(
+    answer = {"1": 1, "2": {"3": {"1": b"MyHomeWifi", "2": "s3cret-psk"},
+                            "7": {"1": b"battery", "2": 97, "3": 12}}}
+
+    async def fake_send(self, topic, payload=b"", timeout=5.0):
+        return SimpleNamespace(result_code=1, data=answer)
+
+    with patch(
+        "custom_components.narwal.coordinator.NarwalClient.send_command", new=fake_send
+    ), patch("custom_components.narwal.coordinator.NarwalClient.wake", return_value=True):
+        resp = await hass.services.async_call(
             DOMAIN, "send_raw_command", {"topic": "/developer/get_robot_info"},
             blocking=True, return_response=True,
         )
+    text = repr(resp)
+    assert "s3cret" not in text and "MyHomeWifi" not in text
+    assert resp["data"]["2"]["3"] == {"1": "<text 10>", "2": "<text 10>"}
+    assert resp["data"]["2"]["7"] == {"1": "label:battery", "2": 97, "3": 12}
 
 
 async def test_setting_entities_write_config_set(

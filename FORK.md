@@ -23,6 +23,7 @@ All credit for the integration goes to the upstream project.
 | Robot settings sensor with decoded app settings (1.0.12-lp5) | See below | not yet |
 | `narwal.send_raw_command` debug action (1.0.12-lp6) | Send one topic with a `{field: value}` or hex payload, get the decoded answer; `developer/get_robot_info` blocked | no |
 | Editable robot settings, part reset buttons, room order on by default (1.0.12-lp7) | See below | not yet |
+| Settings page controls in the dashboard template, readable option labels, redacted `developer/get_robot_info` (1.0.12-lp8) | See below | settings as [#209](https://github.com/sjmotew/NarwalIntegration/pull/209) |
 
 ## Built-in schedules, history and Vacuum dashboard (1.0.12-lp2)
 
@@ -87,7 +88,7 @@ v01.02.16.01 by changing one app setting at a time and reading before and after
 | child_lock | 7 | 1 on / absent off |
 | no_stairs | 10 (also 44.1.2) | 1 on / absent off |
 | mop_drying_intensity | 12 | 1 quiet, 2 strong, 3 smart |
-| rewash_area | 13 (also 18.2) | 1 = 323 ft², 2 = 215 ft², 3 = 161 ft² |
+| rewash_area | 13 (also 18.2) | 1 large (323 ft²), 2 medium (215 ft²), 3 small (161 ft²); before lp8 the attribute held the ft² text |
 | new_carpet_mode | 15 (also 17; 8 = carpet gets cleaned) | 1 cross, 2 clean, 3 vacuum and mop, 4 avoid |
 | rewash_strategy | 18.1 | 1 by area, 2 smart zone |
 | dock_button_mode | 21 | 2 vacuum, 3 mop, 4 vacuum and mop, 5 vacuum then mop |
@@ -165,4 +166,18 @@ default in the fork; HA sends rooms in that order.
 
 Room rename (`map/operation`) is not decoded yet; every payload tried was
 refused (result 2).
+
+## Cleanup build (1.0.12-lp8)
+
+- The Vacuum dashboard's Settings page now carries the setting controls
+  (Robot, Do Not Disturb, Mopping, Carpet, Dock and auto-empty, Freo Mind,
+  Parts) instead of the read-only table, so `narwal.rebuild_dashboard` keeps
+  them.
+- Setting dropdowns show readable labels (translation keys `lp_<setting>`).
+  The rewash area options are now `large` / `medium` / `small`.
+- `narwal.send_raw_command` accepts `developer/get_robot_info` again, but
+  only ever returns it redacted: numbers are kept, every text or bytes value
+  becomes `<text N>` / `<N bytes>` unless it is exactly a known label word
+  (battery, health, cycles ...). The Wi-Fi name and password never leave the
+  integration. Used to find the battery health and charge cycle fields.
 

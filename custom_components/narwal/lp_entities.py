@@ -306,6 +306,7 @@ class LpSettingSelect(_SettingEntity, SelectEntity):
         from .lp_settings import options_for
 
         super().__init__(coordinator, name, label, icon)
+        self._attr_translation_key = f"lp_{name}"  # option labels (lp8)
         if name == "rewash_strategy":
             self._attr_options = ["by_area", "smart_zone"]
         else:
